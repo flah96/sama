@@ -1,1955 +1,1069 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>سما | المنصة المتكاملة</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Aljamry TV - البث المباشر</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
   <style>
     :root {
-      --bg: #0f1521;
-      --surface: #182132;
-      --surface-2: #212c42;
-      --border: #2f3e5c;
-      --text: #f1f5f9;
-      --muted: #94a3b8;
-      --blue: #1d70b8;
-      --blue-hover: #2582d3;
+      --bg-main: #070b14;
+      --bg-card: #10182a;
+      --bg-hover: #192540;
       --accent: #38bdf8;
-      --green: #10b981;
-      --red: #ef4444;
-      --amber: #f59e0b;
+      --accent-secondary: #818cf8;
+      --accent-glow: rgba(56, 189, 248, 0.35);
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --border: rgba(148, 163, 184, 0.14);
+      --danger: #ef4444;
+      --success: #10b981;
+      --font-ui: 'Cairo', system-ui, -apple-system, sans-serif;
     }
 
     * {
       box-sizing: border-box;
       margin: 0;
       padding: 0;
-      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif;
-      -webkit-tap-highlight-color: transparent;
+      font-family: var(--font-ui);
+      font-variant-numeric: lining-nums tabular-nums;
     }
 
     body {
-      background: var(--bg);
-      color: var(--text);
-      line-height: 1.5;
-    }
-
-    .hidden { display: none !important; }
-
-    /* ================== 1. الصفحة الرئيسية الموحدة ================== */
-    .landing-view {
+      font-family: var(--font-ui);
+      background:
+        radial-gradient(circle at 15% 0%, rgba(56, 189, 248, 0.12), transparent 40%),
+        radial-gradient(circle at 85% 10%, rgba(129, 140, 248, 0.12), transparent 40%),
+        var(--bg-main);
+      color: var(--text-main);
+      line-height: 1.55;
       min-height: 100vh;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      padding: 24px 16px;
-      text-align: center;
-      background: radial-gradient(circle at top, #1b2842 0%, var(--bg) 65%);
+      padding-bottom: 48px;
     }
 
-    .landing-logo {
-      font-size: 4.3rem;
-      font-weight: 900;
-      color: var(--text);
-      letter-spacing: -1px;
-      margin-bottom: 8px;
-    }
-
-    .landing-logo span { color: var(--accent); }
-
-    .landing-sub {
-      color: var(--muted);
-      font-size: 1.05rem;
-      max-width: 440px;
-      margin-bottom: 34px;
-    }
-
-    .landing-cards {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
-      gap: 16px;
-      width: 100%;
-      max-width: 560px;
-    }
-
-    .entry-btn {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 24px 18px;
-      color: var(--text);
-      cursor: pointer;
-      transition: 0.2s;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .entry-btn:hover {
-      transform: translateY(-3px);
-      border-color: var(--accent);
-      background: var(--surface-2);
-    }
-
-    .entry-btn.primary-entry {
-      background: linear-gradient(135deg, #1d70b8, #0f4c81);
-      border-color: #38bdf8;
-    }
-
-    .entry-icon { font-size: 2.3rem; }
-    .entry-title { font-size: 1.25rem; font-weight: 800; }
-    .entry-desc { font-size: 0.85rem; color: #cbd5e1; }
-
-    /* ================== 2. واجهة الأفراد ================== */
-    .user-app { padding-bottom: 88px; }
-
-    .topbar {
-      background: var(--surface);
+    /* الهيدر واسم الموقع البارز */
+    header {
+      background: rgba(11, 16, 29, 0.88);
+      backdrop-filter: blur(12px);
       border-bottom: 1px solid var(--border);
-      padding: 10px 14px;
+      padding: 14px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
       position: sticky;
       top: 0;
-      z-index: 90;
+      z-index: 100;
     }
 
-    .topbar-inner {
-      max-width: 860px;
-      margin: auto;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-
-    .brand-row {
-      width: 100%;
+    .brand {
       display: flex;
       align-items: center;
-      justify-content: space-between;
       gap: 10px;
-    }
-
-    .brand-title-badge {
-      flex: 1;
-      text-align: center;
-      font-size: 2.25rem;
+      font-size: clamp(1.55rem, 4vw, 2.25rem);
       font-weight: 900;
-      color: var(--text);
-      line-height: 1.15;
+      letter-spacing: 0.3px;
+      background: linear-gradient(90deg, #ffffff 0%, #38bdf8 55%, #818cf8 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 0 16px rgba(56, 189, 248, 0.25));
     }
 
-    .brand-title-badge span { color: var(--accent); }
-
-    .controls-row {
-      width: 100%;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .user-switcher {
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      color: var(--accent);
-      padding: 6px 8px;
+    .brand .tv-tag {
+      -webkit-text-fill-color: #070b14;
+      background: linear-gradient(135deg, #38bdf8, #818cf8);
+      font-size: 0.85rem;
+      font-weight: 800;
+      padding: 2px 9px;
       border-radius: 8px;
-      font-size: 0.8rem;
-      font-weight: 700;
-      cursor: pointer;
+      box-shadow: 0 4px 15px rgba(56, 189, 248, 0.35);
     }
 
-    .search-wrap {
-      flex: 1;
-      min-width: 150px;
+    .live-badge {
       display: flex;
       align-items: center;
-      background: var(--bg);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 0 10px;
+      gap: 7px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--text-main);
+      background: rgba(16, 24, 42, 0.92);
+      padding: 7px 14px;
+      border-radius: 999px;
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      white-space: nowrap;
     }
 
-    .search-wrap input {
-      width: 100%;
-      background: transparent;
-      border: none;
-      color: var(--text);
-      padding: 8px;
-      font-size: 0.9rem;
-      outline: none;
+    .dot {
+      width: 9px;
+      height: 9px;
+      background: var(--success);
+      border-radius: 50%;
+      box-shadow: 0 0 8px var(--success);
+      animation: pulse 1.5s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.35; transform: scale(0.85); }
     }
 
     .container {
-      max-width: 860px;
-      margin: auto;
-      padding: 12px 14px;
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 18px 15px;
     }
 
-    .market-toolbar {
-      display: flex;
-      justify-content: flex-start;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 8px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 8px 12px;
-      margin-bottom: 12px;
-      font-size: 0.82rem;
+    /* مشغل الفيديو - مخفي لحين اختيار قناة */
+    .player-wrapper {
+      display: none;
+      background: #000;
+      border-radius: 18px;
+      overflow: hidden;
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.65), 0 0 25px rgba(56, 189, 248, 0.12);
+      margin: 0 auto 22px;
+      max-width: 960px;
     }
 
-    .filter-pills {
-      display: flex;
-      gap: 6px;
-      flex-wrap: wrap;
-    }
-
-    .pill-btn {
-      background: var(--bg);
-      border: 1px solid var(--border);
-      color: var(--muted);
-      padding: 5px 10px;
-      border-radius: 8px;
-      font-size: 0.78rem;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    .pill-btn.active {
-      background: var(--blue);
-      border-color: var(--blue);
-      color: #fff;
-    }
-
-    .cats-grid {
-      display: grid;
-      grid-template-columns: repeat(5, 1fr);
-      gap: 8px;
-      margin-bottom: 14px;
-    }
-
-    .cat-tile {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 9px 4px;
+    .player-wrapper.active {
       display: flex;
       flex-direction: column;
-      align-items: center;
-      gap: 5px;
-      cursor: pointer;
-      color: var(--muted);
-      font-size: 0.76rem;
-      font-weight: 600;
     }
 
-    .cat-tile.active {
-      background: var(--surface-2);
-      border-color: var(--accent);
-      color: var(--text);
-    }
-
-    .soon-box {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 46px 20px;
-      text-align: center;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 12px;
-      margin-top: 8px;
-    }
-
-    .soon-main-row {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 12px;
-    }
-
-    .soon-title {
-      font-size: 2.3rem;
-      font-weight: 900;
-      color: var(--accent);
-      letter-spacing: 0.5px;
-    }
-
-    .soon-gear {
-      font-size: 2.1rem;
-      color: var(--amber);
-      display: inline-block;
-      animation: slowSpin 7s linear infinite;
-    }
-
-    @keyframes slowSpin {
-      from { transform: rotate(0deg); }
-      to { transform: rotate(360deg); }
-    }
-
-    .soon-sub {
-      color: var(--muted);
-      font-size: 0.95rem;
-    }
-
-    /* الشريط السفلي */
-    .bottom-nav {
+    .player-wrapper:fullscreen,
+    .player-wrapper:-webkit-full-screen,
+    .player-wrapper.pseudo-fullscreen {
       position: fixed;
-      bottom: 0; left: 0; right: 0;
-      background: var(--surface);
-      border-top: 1px solid var(--border);
-      z-index: 100;
-      padding: 6px 8px;
-    }
-
-    .bottom-nav-inner {
-      max-width: 860px;
-      margin: auto;
-      display: grid;
-      grid-template-columns: repeat(5, 1fr);
-      gap: 4px;
-      align-items: center;
-    }
-
-    .nav-item {
-      background: transparent;
+      inset: 0;
+      z-index: 9999;
+      max-width: 100vw;
+      width: 100vw;
+      height: 100vh;
+      border-radius: 0;
       border: none;
-      color: var(--muted);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 2px;
-      font-size: 0.72rem;
-      cursor: pointer;
-      position: relative;
-      padding: 4px;
+      margin: 0;
+      background: #000;
     }
 
-    .nav-item.active { color: var(--accent); }
-
-    .badge {
-      position: absolute;
-      top: 0;
-      right: 22%;
-      background: var(--red);
-      color: #fff;
-      font-size: 0.65rem;
-      padding: 1px 5px;
-      border-radius: 999px;
-      font-weight: 700;
+    .player-wrapper:fullscreen video,
+    .player-wrapper:-webkit-full-screen video,
+    .player-wrapper.pseudo-fullscreen video {
+      flex: 1;
+      max-height: none;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
     }
 
-    .nav-add-btn {
-      background: var(--blue);
-      color: #fff;
-      border: none;
-      border-radius: 10px;
-      padding: 7px 4px;
-      font-size: 0.78rem;
-      font-weight: 700;
-      cursor: pointer;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
+    video {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      max-height: 58vh;
+      display: block;
+      background: #050811;
     }
 
-    /* ================== 3. لوحة تحكم المشرفين ================== */
-    .admin-app {
-      min-height: 100vh;
-      background: #0b101b;
-      padding-bottom: 40px;
-    }
-
-    .admin-header {
-      background: #141c2e;
-      border-bottom: 1px solid var(--border);
+    .now-playing-bar {
+      background: linear-gradient(90deg, #10182a, #152038);
       padding: 12px 16px;
       display: flex;
       justify-content: space-between;
       align-items: center;
       flex-wrap: wrap;
       gap: 10px;
+      border-top: 1px solid var(--border);
     }
 
-    .online-counter-box {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 10px 14px;
-      margin-top: 12px;
+    .player-info {
       display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 10px;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 160px;
+      flex: 1;
     }
 
-    .staff-list-box {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 12px;
-      margin-top: 10px;
-    }
-
-    .staff-chips {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-      margin-top: 8px;
-    }
-
-    .staff-chip {
-      background: var(--bg);
-      border: 1px solid var(--border);
-      border-radius: 999px;
-      padding: 5px 12px;
-      font-size: 0.82rem;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .staff-name-btn {
-      background: none;
-      border: none;
-      color: var(--text);
-      font-weight: 700;
-      font-size: 0.82rem;
-      cursor: pointer;
-    }
-
-    .staff-name-btn.master-selectable:hover {
-      color: var(--accent);
-      text-decoration: underline;
-    }
-
-    .green-dot {
-      width: 9px;
-      height: 9px;
-      border-radius: 50%;
-      background: var(--green);
-      display: inline-block;
-      box-shadow: 0 0 6px var(--green);
-    }
-
-    .offline-dot {
-      width: 9px;
-      height: 9px;
-      border-radius: 50%;
-      background: #475569;
-      display: inline-block;
-    }
-
-    .admin-tabs {
-      display: flex;
-      gap: 8px;
-      overflow-x: auto;
-      margin: 14px 0;
-      padding-bottom: 4px;
-    }
-
-    .admin-tab {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      color: var(--muted);
-      padding: 8px 14px;
-      border-radius: 8px;
-      font-size: 0.85rem;
-      font-weight: 700;
-      cursor: pointer;
-      white-space: nowrap;
-    }
-
-    .admin-tab.active {
-      background: var(--blue);
+    .now-playing-title {
+      font-weight: 800;
+      font-size: 0.98rem;
       color: #fff;
-      border-color: var(--blue);
-    }
-
-    /* ================== الملف الشخصي والمحادثات ================== */
-    .profile-header {
-      display: flex;
-      align-items: center;
-      gap: 14px;
-      background: var(--bg);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 12px;
-      margin-bottom: 12px;
-    }
-
-    .avatar-circle {
-      width: 64px;
-      height: 64px;
-      border-radius: 50%;
-      background: var(--surface-2);
-      border: 2px solid var(--accent);
+      white-space: nowrap;
       overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .status-text {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .player-actions {
       display: flex;
       align-items: center;
-      justify-content: center;
-      font-size: 1.6rem;
+      gap: 8px;
       flex-shrink: 0;
     }
 
-    .avatar-circle img { width: 100%; height: 100%; object-fit: cover; }
+    .quality-select {
+      background: var(--bg-main);
+      color: var(--text-main);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      padding: 7px 11px;
+      border-radius: 10px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      outline: none;
+      cursor: pointer;
+    }
 
-    .sub-tabs {
+    .ctrl-btn {
+      background: rgba(56, 189, 248, 0.12);
+      color: var(--accent);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      height: 36px;
+      padding: 0 11px;
+      border-radius: 10px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.2s;
+    }
+
+    .ctrl-btn:hover {
+      background: var(--accent);
+      color: #070b14;
+    }
+
+    .close-player-btn {
+      background: rgba(239, 68, 68, 0.14);
+      color: #f87171;
+      border: 1px solid rgba(239, 68, 68, 0.4);
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      font-size: 1.05rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.2s;
+    }
+
+    .close-player-btn:hover {
+      background: var(--danger);
+      color: #fff;
+    }
+
+    /* شريط الفلترة الاحترافي للدول */
+    .controls-section {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .select-wrap {
+      position: relative;
+      width: 100%;
+      max-width: 360px;
+    }
+
+    .select-wrap::after {
+      content: "⌄";
+      position: absolute;
+      left: 14px;
+      top: 50%;
+      transform: translateY(-56%);
+      color: var(--accent);
+      font-size: 1.15rem;
+      font-weight: 800;
+      pointer-events: none;
+    }
+
+    select.country-select {
+      appearance: none;
+      -webkit-appearance: none;
+      background: linear-gradient(135deg, rgba(16, 24, 42, 0.96), rgba(20, 31, 56, 0.96));
+      color: var(--text-main);
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      padding: 10px 16px 10px 36px;
+      border-radius: 14px;
+      font-size: 0.92rem;
+      font-weight: 700;
+      outline: none;
+      width: 100%;
+      cursor: pointer;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25);
+      transition: border-color 0.2s, box-shadow 0.2s, transform 0.2s;
+    }
+
+    select.country-select:hover {
+      border-color: rgba(56, 189, 248, 0.45);
+    }
+
+    select.country-select:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.16);
+    }
+
+    select.country-select option {
+      background: #0d1526;
+      color: #f8fafc;
+      font-weight: 600;
+      padding: 8px;
+    }
+
+    /* حاوية التصنيفات وزر المنزل */
+    .categories-row {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      margin-bottom: 18px;
+    }
+
+    .home-btn {
+      display: none;
+      background: rgba(56, 189, 248, 0.14);
+      color: var(--accent);
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      padding: 5px 10px;
+      border-radius: 10px;
+      font-size: 0.85rem;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+      align-items: center;
+      gap: 4px;
+      transition: all 0.2s ease;
+    }
+
+    .home-btn.visible {
+      display: inline-flex;
+    }
+
+    .home-btn:hover {
+      background: var(--accent);
+      color: #070b14;
+    }
+
+    /* شريط التصنيفات العربية المصغر (~ثلث أصغر) */
+    .categories-bar {
       display: flex;
       gap: 6px;
       overflow-x: auto;
-      margin-bottom: 12px;
-      padding-bottom: 4px;
+      padding-bottom: 8px;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(56, 189, 248, 0.35) transparent;
+      flex: 1;
     }
 
-    .sub-tab {
-      background: var(--bg);
+    .categories-bar::-webkit-scrollbar {
+      height: 4px;
+    }
+
+    .categories-bar::-webkit-scrollbar-thumb {
+      background: rgba(56, 189, 248, 0.35);
+      border-radius: 999px;
+    }
+
+    .cat-btn {
+      background: rgba(16, 24, 42, 0.92);
+      color: var(--text-muted);
       border: 1px solid var(--border);
-      color: var(--muted);
-      padding: 6px 11px;
-      border-radius: 8px;
-      font-size: 0.8rem;
+      padding: 5px 10px;
+      border-radius: 10px;
+      font-size: 0.62rem;
       font-weight: 700;
       cursor: pointer;
       white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      transition: all 0.2s ease;
     }
 
-    .sub-tab.active {
-      background: var(--surface-2);
-      color: var(--accent);
-      border-color: var(--accent);
+    .cat-btn .count-pill {
+      background: rgba(148, 163, 184, 0.12);
+      color: inherit;
+      font-size: 0.56rem;
+      font-weight: 800;
+      padding: 1px 5px;
+      border-radius: 999px;
     }
 
-    .chat-bubble {
-      background: var(--bg);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 9px 11px;
-      margin-bottom: 8px;
-      font-size: 0.86rem;
+    .cat-btn:hover {
+      background: var(--bg-hover);
+      color: #fff;
+      border-color: rgba(56, 189, 248, 0.4);
+      transform: translateY(-1px);
     }
 
-    .chat-bubble.mine {
-      border-color: var(--blue);
-      background: #132238;
+    .cat-btn.active {
+      background: linear-gradient(135deg, #38bdf8, #6366f1);
+      color: #fff;
+      border-color: transparent;
+      box-shadow: 0 4px 14px var(--accent-glow);
     }
 
-    /* ================== النوافذ والأزرار العامة ================== */
-    .modal {
-      position: fixed;
-      inset: 0;
-      background: rgba(0, 0, 0, 0.78);
-      display: none;
+    .cat-btn.active .count-pill {
+      background: rgba(255, 255, 255, 0.22);
+      color: #fff;
+    }
+
+    /* شبكة القنوات المتفاعلة مع جميع المقاسات والاتجاهات */
+    .channels-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(145px, 1fr));
+      gap: 14px;
+    }
+
+    @media (min-width: 640px) and (orientation: landscape) {
+      .channels-grid {
+        grid-template-columns: repeat(auto-fill, minmax(165px, 1fr));
+        gap: 16px;
+      }
+    }
+
+    @media (min-width: 900px) {
+      .channels-grid {
+        grid-template-columns: repeat(auto-fill, minmax(185px, 1fr));
+        gap: 18px;
+      }
+    }
+
+    .channel-card {
+      background: linear-gradient(180deg, rgba(16, 24, 42, 0.95) 0%, rgba(12, 18, 33, 0.95) 100%);
+      border: 1px solid rgba(148, 163, 184, 0.13);
+      border-radius: 16px;
+      padding: 16px 12px 14px;
+      cursor: pointer;
+      transition: transform 0.2s ease, border-color 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
+      display: flex;
+      flex-direction: column;
       align-items: center;
       justify-content: center;
-      padding: 14px;
-      z-index: 250;
+      text-align: center;
+      position: relative;
+      min-height: 155px;
     }
 
-    .modal.open { display: flex; }
-
-    .modal-box {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      width: 100%;
-      max-width: 560px;
-      max-height: 90vh;
-      overflow-y: auto;
-      padding: 16px;
+    .channel-card:hover {
+      transform: translateY(-4px);
+      background: var(--bg-hover);
+      border-color: rgba(56, 189, 248, 0.5);
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.35);
     }
 
-    .modal-head {
+    .channel-card.playing {
+      border-color: var(--accent);
+      background: linear-gradient(180deg, rgba(20, 45, 85, 0.95) 0%, rgba(13, 27, 54, 0.95) 100%);
+      box-shadow: 0 0 22px var(--accent-glow);
+    }
+
+    .fav-btn {
+      position: absolute;
+      top: 9px;
+      left: 9px;
+      background: rgba(15, 23, 42, 0.8);
+      border: 1px solid rgba(148, 163, 184, 0.18);
+      color: #64748b;
+      font-size: 1.05rem;
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      cursor: pointer;
       display: flex;
-      justify-content: space-between;
       align-items: center;
-      padding-bottom: 10px;
-      margin-bottom: 12px;
-      border-bottom: 1px solid var(--border);
+      justify-content: center;
+      transition: all 0.2s;
     }
 
-    .close-x {
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      color: var(--text);
-      width: 30px; height: 30px;
-      border-radius: 8px;
-      cursor: pointer;
+    .fav-btn:hover {
+      color: #fde047;
+      border-color: rgba(250, 204, 21, 0.45);
+      transform: scale(1.08);
     }
 
-    .admin-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 12px;
-      margin-bottom: 10px;
+    .fav-btn.active {
+      color: #facc15;
+      background: rgba(250, 204, 21, 0.14);
+      border-color: rgba(250, 204, 21, 0.45);
     }
 
-    .admin-actions {
+    .logo-box {
+      width: 72px;
+      height: 72px;
+      background: #080d18;
+      border: 1px solid rgba(148, 163, 184, 0.12);
+      border-radius: 16px;
       display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-      margin-top: 10px;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 12px;
+      overflow: hidden;
+      padding: 8px;
     }
 
-    .btn {
-      padding: 8px 12px;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-      background: var(--surface-2);
-      color: var(--text);
-      font-size: 0.82rem;
-      font-weight: 600;
-      cursor: pointer;
+    .logo-box img {
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain;
     }
 
-    .btn-blue { background: var(--blue); border-color: var(--blue); color: #fff; }
-    .btn-green { background: var(--green); border-color: var(--green); color: #052e16; }
-    .btn-red { background: var(--red); border-color: var(--red); color: #fff; }
-    .btn-amber { background: var(--amber); border-color: var(--amber); color: #1c1917; }
-
-    .clickable-name {
-      color: var(--accent);
+    .ch-name {
       font-weight: 700;
-      text-decoration: underline dotted;
-      cursor: pointer;
+      font-size: 0.92rem;
+      color: var(--text-main);
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
     }
 
-    .comment-item {
-      background: var(--bg);
+    .empty-state {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 45px 15px;
+      color: var(--text-muted);
+      font-weight: 600;
+      background: var(--bg-card);
       border: 1px solid var(--border);
-      padding: 9px 10px;
-      border-radius: 8px;
-      margin-bottom: 8px;
-      font-size: 0.86rem;
-    }
-
-    .field { margin-bottom: 10px; }
-    .field label { display: block; font-size: 0.84rem; color: var(--muted); margin-bottom: 4px; }
-    .field input, .field select, .field textarea {
-      width: 100%;
-      background: var(--bg);
-      border: 1px solid var(--border);
-      color: var(--text);
-      padding: 9px;
-      border-radius: 8px;
-      font-size: 0.9rem;
-    }
-
-    .highlight-pulse { animation: pulseBorder 1.8s ease; }
-    @keyframes pulseBorder {
-      0% { box-shadow: 0 0 0 3px var(--accent); }
-      100% { box-shadow: none; }
+      border-radius: 16px;
     }
   </style>
 </head>
 <body>
 
-  <!-- 1. الصفحة الرئيسية الموحدة -->
-  <section id="landingView" class="landing-view">
-    <h1 class="landing-logo">سما<span>.</span></h1>
-    <p class="landing-sub">منصة الإعلانات والبيع والشراء المباشر — اختر وجهتك للدخول</p>
-    <div class="landing-cards">
-      <button class="entry-btn primary-entry" onclick="enterUsersMode()">
-        <span class="entry-icon">🛍️</span>
-        <span class="entry-title">الأفراد</span>
-        <span class="entry-desc">تصفح الأقسام والمعروضات وتواصل مع البائعين</span>
-      </button>
-      <button class="entry-btn" onclick="openAdminGate()">
-        <span class="entry-icon">🛡️</span>
-        <span class="entry-title">الإدارة</span>
-        <span class="entry-desc">لوحة تحكم المشرفين وإدارة المستخدمين</span>
-      </button>
-    </div>
-  </section>
+  <header>
+    <div class="brand">Aljamry <span class="tv-tag">TV</span></div>
+    <div class="live-badge"><span class="dot"></span> <span id="total-counter">جاري التحميل...</span></div>
+  </header>
 
-  <!-- 2. واجهة الأفراد -->
-  <section id="userApp" class="user-app hidden">
-    <header class="topbar">
-      <div class="topbar-inner">
-        <div class="brand-row">
-          <button class="btn" onclick="goLanding()" title="العودة للرئيسية الموحدة">⌂</button>
-          <div class="brand-title-badge">سما<span>.</span></div>
-          <span style="width:36px;"></span>
+  <div class="container">
+    <!-- مشغل الفيديو (مخفي لحين اختيار قناة) -->
+    <div class="player-wrapper" id="player-wrapper">
+      <video id="tv-player" controls playsinline></video>
+      <div class="now-playing-bar">
+        <div class="player-info">
+          <div class="now-playing-title" id="current-channel-name">اختر قناة</div>
+          <div class="status-text" id="status-msg">جاهز</div>
         </div>
-        <div class="controls-row">
-          <select id="currentUserSelect" class="user-switcher" onchange="switchUser(this.value)" title="تبديل الحساب"></select>
-          <div class="search-wrap">
-            <span>🔍</span>
-            <input type="text" id="searchInput" placeholder="ابحث في سما..." oninput="renderAds()" />
-          </div>
-          <button class="btn" onclick="openProfileModal()" title="ملفي الشخصي">👤 ملفي</button>
-        </div>
-      </div>
-    </header>
-
-    <main class="container">
-      <div class="market-toolbar">
-        <div class="filter-pills">
-          <button class="pill-btn active" id="sortNewestBtn" onclick="setSortMode('newest')">الأحدث</button>
-        </div>
-      </div>
-
-      <div class="cats-grid" id="catsGrid">
-        <button class="cat-tile active" data-cat="الكل" onclick="pickCat(this)"><span>🏠</span><span>الكل</span></button>
-        <button class="cat-tile" data-cat="أجهزة" onclick="pickCat(this)"><span>💻</span><span>أجهزة</span></button>
-        <button class="cat-tile" data-cat="سيارات" onclick="pickCat(this)"><span>🚗</span><span>سيارات</span></button>
-        <button class="cat-tile" data-cat="عقار" onclick="pickCat(this)"><span>🏢</span><span>عقار</span></button>
-        <button class="cat-tile" data-cat="أثاث" onclick="pickCat(this)"><span>🛋️</span><span>أثاث</span></button>
-        <button class="cat-tile" data-cat="خدمات" onclick="pickCat(this)"><span>🛠️</span><span>خدمات</span></button>
-        <button class="cat-tile" data-cat="أزياء" onclick="pickCat(this)"><span>👔</span><span>أزياء</span></button>
-        <button class="cat-tile" data-cat="حيوانات" onclick="pickCat(this)"><span>🐾</span><span>حيوانات</span></button>
-        <button class="cat-tile" data-cat="وظائف" onclick="pickCat(this)"><span>💼</span><span>وظائف</span></button>
-        <button class="cat-tile" data-cat="ألعاب" onclick="pickCat(this)"><span>🎮</span><span>ألعاب</span></button>
-      </div>
-
-      <div class="soon-box" id="adsList">
-        <div class="soon-main-row">
-          <span class="soon-title">قريبا</span>
-          <span class="soon-gear" aria-label="تحت الإنشاء">⚙️</span>
-        </div>
-        <p class="soon-sub">الموقع تحت الإنشاء — جميع الأقسام</p>
-      </div>
-    </main>
-
-    <nav class="bottom-nav">
-      <div class="bottom-nav-inner">
-        <button class="nav-item active" onclick="resetUserHome()"><span>🏠</span><span>الرئيسية</span></button>
-        <button class="nav-item" onclick="openProfileModal()"><span>👤</span><span>ملفي</span></button>
-        <button class="nav-add-btn" onclick="openAddModal()"><span>+</span><span>أضف عرض</span></button>
-        <button class="nav-item" onclick="openNotificationsModal()">
-          <span>🔔</span><span>الإشعارات</span>
-          <span class="badge hidden" id="notifBadge">0</span>
-        </button>
-        <button class="nav-item" onclick="openMessagesModal()">
-          <span>✉️</span><span>الرسائل</span>
-          <span class="badge hidden" id="msgBadge">0</span>
-        </button>
-      </div>
-    </nav>
-  </section>
-
-  <!-- 3. صفحة الإدارة المستقلة -->
-  <section id="adminApp" class="admin-app hidden">
-    <header class="admin-header">
-      <div>
-        <strong style="font-size:1.15rem; color:var(--accent);">🛡️ لوحة تحكم المشرفين</strong>
-        <span style="font-size:0.82rem; color:var(--green); margin-right:10px;">المشرف الحالي: <strong id="activeStaffName"></strong></span>
-      </div>
-      <div style="display:flex; gap:8px; flex-wrap:wrap;">
-        <button class="btn btn-amber" onclick="openAddStaffGate()">+ إضافة مشرف</button>
-        <button class="btn" onclick="enterUsersMode()">صفحة الأفراد</button>
-        <button class="btn btn-red" onclick="logoutStaff()">خروج</button>
-      </div>
-    </header>
-
-    <div class="container">
-      <div class="online-counter-box">
-        <div>
-          <span style="color:var(--muted); font-size:0.86rem;">عدد المشرفين المتصلين الآن:</span>
-          <strong id="onlineStaffCount" style="color:var(--green); font-size:1.1rem; margin-right:6px;">0</strong>
-        </div>
-        <span style="font-size:0.78rem; color:var(--muted);">
-          للمدير العام: اضغط على اسم مشرف لحذفه أو اسم مستخدم لحذفه (بتأكيد كتابة: نعم)
-        </span>
-      </div>
-
-      <div class="staff-list-box">
-        <div style="font-size:0.86rem; font-weight:700; color:var(--accent);">أسماء المشرفين:</div>
-        <div class="staff-chips" id="staffChipsList"></div>
-      </div>
-
-      <div class="admin-tabs">
-        <button class="admin-tab active" data-tab="reports" onclick="switchAdminTab(this)">البلاغات (<span id="countReports">0</span>)</button>
-        <button class="admin-tab" data-tab="allContent" onclick="switchAdminTab(this)">جميع المنشورات والتعليقات</button>
-        <button class="admin-tab" data-tab="users" onclick="switchAdminTab(this)">المستخدمون (<span id="countUsers">0</span>)</button>
-        <button class="admin-tab" data-tab="trash" onclick="switchAdminTab(this)">المحذوفات (<span id="countTrash">0</span>)</button>
-        <button class="admin-tab" data-tab="archive" onclick="switchAdminTab(this)">الأرشيف (<span id="countArchive">0</span>)</button>
-      </div>
-      <div id="adminPanelContent"></div>
-    </div>
-  </section>
-
-  <!-- ================== النوافذ المنبثقة ================== -->
-
-  <div class="modal" id="adminGateModal">
-    <div class="modal-box" style="max-width:380px;">
-      <div class="modal-head">
-        <h3>لوحة تحكم المشرفين</h3>
-        <button class="close-x" onclick="closeModal('adminGateModal')">&times;</button>
-      </div>
-      <form onsubmit="verifyAdminCode(event)">
-        <div class="field">
-          <label>أدخل رمز الدخول الخاص بالمشرف</label>
-          <input type="password" id="adminCodeInput" required placeholder="أدخل الرمز..." />
-        </div>
-        <button type="submit" class="btn btn-blue" style="width:100%; padding:10px;">دخول</button>
-      </form>
-    </div>
-  </div>
-
-  <div class="modal" id="addStaffGateModal">
-    <div class="modal-box" style="max-width:400px;">
-      <div class="modal-head">
-        <h3>إضافة مشرف جديد</h3>
-        <button class="close-x" onclick="closeModal('addStaffGateModal')">&times;</button>
-      </div>
-
-      <div id="staffGateStep1">
-        <form onsubmit="unlockAddStaffForm(event)">
-          <div class="field">
-            <label>أدخل كلمة المرور الأساسية</label>
-            <input type="password" id="masterPassForStaff" required placeholder="أدخل كلمة المرور..." />
-          </div>
-          <button type="submit" class="btn btn-amber" style="width:100%; padding:10px;">تحقق</button>
-        </form>
-      </div>
-
-      <div id="staffGateStep2" class="hidden">
-        <form onsubmit="createNewStaff(event)">
-          <div class="field">
-            <label>اسم المشرف الجديد</label>
-            <input type="text" id="newStaffName" required placeholder="مثال: محمود" />
-          </div>
-          <div class="field">
-            <label>كلمة المرور (الرمز الخاص بدخوله)</label>
-            <input type="text" id="newStaffCode" required placeholder="مثال: St@2026" />
-          </div>
-          <button type="submit" class="btn btn-green" style="width:100%; padding:10px;">حفظ المشرف الجديد</button>
-        </form>
-      </div>
-    </div>
-  </div>
-
-  <div class="modal" id="masterDeleteModal">
-    <div class="modal-box" style="max-width:400px;">
-      <div class="modal-head">
-        <h3 id="masterDeleteTitle">تأكيد الحذف</h3>
-        <button class="close-x" onclick="closeModal('masterDeleteModal')">&times;</button>
-      </div>
-      <p id="masterDeleteDesc" style="font-size:0.88rem; color:var(--amber); margin-bottom:12px;"></p>
-      <form onsubmit="confirmMasterDelete(event)">
-        <div class="field">
-          <label>اكتب كلمة <strong>نعم</strong> لتأكيد الحذف:</label>
-          <input type="text" id="confirmWordInput" required placeholder="اكتب: نعم" autocomplete="off" />
-        </div>
-        <button type="submit" class="btn btn-red" style="width:100%; padding:10px;">تأكيد الحذف الآن</button>
-      </form>
-    </div>
-  </div>
-
-  <div class="modal" id="adFormModal">
-    <div class="modal-box">
-      <div class="modal-head">
-        <h3 id="adFormTitle">أضف عرض جديد</h3>
-        <button class="close-x" onclick="closeModal('adFormModal')">&times;</button>
-      </div>
-      <form onsubmit="saveAdForm(event)">
-        <input type="hidden" id="editAdId" />
-        <div class="field">
-          <label>عنوان العرض</label>
-          <input type="text" id="fTitle" required placeholder="عنوان واضح للمنتج أو الخدمة" />
-        </div>
-        <div class="field">
-          <label>القسم</label>
-          <select id="fCat">
-            <option>أجهزة</option><option>سيارات</option><option>عقار</option>
-            <option>أثاث</option><option>خدمات</option><option>أزياء</option>
-            <option>حيوانات</option><option>وظائف</option><option>ألعاب</option>
+        <div class="player-actions">
+          <select id="quality-select" class="quality-select" onchange="changeQuality(this.value)" title="جودة الفيديو">
+            <option value="-1">الجودة: تلقائي</option>
           </select>
+          <button class="ctrl-btn" id="fullscreen-btn" onclick="toggleFullscreen()" title="ملء الشاشة">⛶</button>
+          <button class="close-player-btn" onclick="closePlayer()" title="إغلاق المشغل">✕</button>
         </div>
-        <div class="field">
-          <label>حالة السلعة</label>
-          <select id="fCondition">
-            <option value="مستعمل">مستعمل</option>
-            <option value="جديد">جديد</option>
-          </select>
-        </div>
-        <div class="field">
-          <label>السعر</label>
-          <input type="text" id="fPrice" placeholder="اتركه فارغاً ليظهر: على السوم" />
-        </div>
-        <div class="field">
-          <label>صورة المنتج</label>
-          <input type="file" id="fImg" accept="image/*" />
-        </div>
-        <div class="field">
-          <label>رقم التواصل (اختياري)</label>
-          <input type="text" id="fPhone" placeholder="09xxxxxxxx" />
-        </div>
-        <div class="field">
-          <label>التفاصيل</label>
-          <textarea id="fDesc" rows="3" required></textarea>
-        </div>
-        <button type="submit" class="btn btn-blue" style="width:100%; padding:10px;">حفظ ونشر</button>
-      </form>
-    </div>
-  </div>
-
-  <div class="modal" id="detailModal">
-    <div class="modal-box" id="detailBox"></div>
-  </div>
-
-  <div class="modal" id="notifModal">
-    <div class="modal-box">
-      <div class="modal-head">
-        <h3>🔔 الإشعارات</h3>
-        <button class="close-x" onclick="closeModal('notifModal')">&times;</button>
       </div>
-      <div id="notifList"></div>
     </div>
-  </div>
 
-  <div class="modal" id="msgModal">
-    <div class="modal-box">
-      <div class="modal-head">
-        <h3 id="msgModalTitle">✉️ الرسائل الشخصية</h3>
-        <button class="close-x" onclick="closeModal('msgModal')">&times;</button>
+    <!-- فلتر الدولة الاحترافي -->
+    <div class="controls-section">
+      <div class="select-wrap">
+        <select id="country-filter" class="country-select" onchange="handleCountryChange()">
+          <option value="ALL">🌐 كل الدول</option>
+        </select>
       </div>
-      <div id="msgBox"></div>
     </div>
-  </div>
 
-  <div class="modal" id="profileModal">
-    <div class="modal-box">
-      <div class="modal-head">
-        <h3>👤 الملف الشخصي</h3>
-        <button class="close-x" onclick="closeModal('profileModal')">&times;</button>
-      </div>
-      <div id="profileBox"></div>
+    <!-- زر المنزل وشريط التصنيفات العربية -->
+    <div class="categories-row">
+      <button class="home-btn" id="home-btn" onclick="goHome()" title="العودة إلى كل القنوات">🏠</button>
+      <div class="categories-bar" id="categories-bar"></div>
     </div>
-  </div>
 
-  <div class="modal" id="userActionModal">
-    <div class="modal-box" style="max-width:380px;" id="userActionContent"></div>
+    <!-- شبكة القنوات -->
+    <div class="channels-grid" id="channels-grid">
+      <div class="empty-state">جاري جلب وتصنيف القنوات العربية...</div>
+    </div>
   </div>
 
   <script>
-    const MASTER_ADMIN_CODE = "As@19967";
+    const playlistUrl = 'https://iptv-org.github.io/iptv/languages/ara.m3u';
+    const playerWrapper = document.getElementById('player-wrapper');
+    const video = document.getElementById('tv-player');
+    const statusMsg = document.getElementById('status-msg');
+    const currentChannelTitle = document.getElementById('current-channel-name');
+    const qualitySelect = document.getElementById('quality-select');
+    const fullscreenBtn = document.getElementById('fullscreen-btn');
+    const homeBtn = document.getElementById('home-btn');
+    const grid = document.getElementById('channels-grid');
+    const categoriesBar = document.getElementById('categories-bar');
+    const countryFilter = document.getElementById('country-filter');
+    const totalCounter = document.getElementById('total-counter');
 
-    let staffMembers = [
-      { name: "المدير العام", code: MASTER_ADMIN_CODE, isMaster: true, online: false }
-    ];
-    let currentStaff = null;
-    let pendingDeleteTarget = null;
+    let hls = null;
+    let allChannels = [];
+    let foundCategoriesSet = new Set();
+    let selectedCategory = 'ALL';
+    let currentPlayingUrl = '';
+    let isPausedByUser = false;
+    let isResuming = false;
+    let favorites = JSON.parse(localStorage.getItem('aljamry_tv_favs') || '[]');
 
-    let usersList = [];
-    let currentUser = "";
-    let activeCat = "الكل";
-    let activeAdminTab = "reports";
-    let currentDetailAdId = null;
-    let activeProfileTab = "myAds";
-    let activeChatPartner = null;
-    let activeChatAdId = null;
-    let activeChatAdTitle = "";
+    const categoryDictionary = {
+      'News': { label: 'إخبارية', icon: '📰' },
+      'Kids': { label: 'أطفال', icon: '🧸' },
+      'General': { label: 'عامة', icon: '📺' },
+      'Sports': { label: 'رياضية', icon: '⚽' },
+      'Movies': { label: 'أفلام', icon: '🎬' },
+      'Series': { label: 'مسلسلات', icon: '🎞️' },
+      'Religious': { label: 'دينية', icon: '🕌' },
+      'Documentary': { label: 'وثائقية', icon: '🌍' },
+      'Entertainment': { label: 'ترفيهية', icon: '🎭' },
+      'Music': { label: 'موسيقى', icon: '🎵' },
+      'Education': { label: 'تعليمية', icon: '📚' },
+      'Culture': { label: 'ثقافية', icon: '🏛️' },
+      'Business': { label: 'اقتصادية', icon: '💼' },
+      'Lifestyle': { label: 'منوعات', icon: '✨' },
+      'Comedy': { label: 'كوميديا', icon: '😂' },
+      'Cooking': { label: 'طبخ', icon: '🍲' },
+      'Travel': { label: 'سفر وسياحة', icon: '✈️' },
+      'Undefined': { label: 'منوعة', icon: '📡' }
+    };
 
-    let userProfiles = {};
-    let ads = [];
-    let notifications = [];
-    let directMessages = [];
-    let reports = [];
-    let trashItems = [];
-    let archiveItems = [];
+    const countriesDictionary = {
+      'SD': { name: 'السودان', flag: '🇸🇩', priority: 1 },
+      'AE': { name: 'الإمارات', flag: '🇦🇪', priority: 2 },
+      'BH': { name: 'البحرين', flag: '🇧🇭', priority: 2 },
+      'DZ': { name: 'الجزائر', flag: '🇩🇿', priority: 2 },
+      'DJ': { name: 'جيبوتي', flag: '🇩🇯', priority: 2 },
+      'IQ': { name: 'العراق', flag: '🇮🇶', priority: 2 },
+      'JO': { name: 'الأردن', flag: '🇯🇴', priority: 2 },
+      'KM': { name: 'جزر القمر', flag: '🇰🇲', priority: 2 },
+      'KW': { name: 'الكويت', flag: '🇰🇼', priority: 2 },
+      'LB': { name: 'لبنان', flag: '🇱🇧', priority: 2 },
+      'LY': { name: 'ليبيا', flag: '🇱🇾', priority: 2 },
+      'MA': { name: 'المغرب', flag: '🇲🇦', priority: 2 },
+      'MR': { name: 'موريتانيا', flag: '🇲🇷', priority: 2 },
+      'EG': { name: 'مصر', flag: '🇪🇬', priority: 2 },
+      'OM': { name: 'عُمان', flag: '🇴🇲', priority: 2 },
+      'PS': { name: 'فلسطين', flag: '🇵🇸', priority: 2 },
+      'QA': { name: 'قطر', flag: '🇶🇦', priority: 2 },
+      'SA': { name: 'السعودية', flag: '🇸🇦', priority: 2 },
+      'SO': { name: 'الصومال', flag: '🇸🇴', priority: 2 },
+      'SY': { name: 'سوريا', flag: '🇸🇾', priority: 2 },
+      'TN': { name: 'تونس', flag: '🇹🇳', priority: 2 },
+      'YE': { name: 'اليمن', flag: '🇾🇪', priority: 2 },
+      'GB': { name: 'بريطانيا', flag: '🇬🇧', priority: 3 },
+      'US': { name: 'أمريكا', flag: '🇺🇸', priority: 3 },
+      'FR': { name: 'فرنسا', flag: '🇫🇷', priority: 3 },
+      'DE': { name: 'ألمانيا', flag: '🇩🇪', priority: 3 },
+      'TR': { name: 'تركيا', flag: '🇹🇷', priority: 3 },
+      'RU': { name: 'روسيا', flag: '🇷🇺', priority: 3 },
+      'CN': { name: 'الصين', flag: '🇨🇳', priority: 3 },
+      'IR': { name: 'إيران', flag: '🇮🇷', priority: 3 },
+      'INT': { name: 'دولية / عامة', flag: '🌐', priority: 4 }
+    };
 
-    function syncUserSwitcher() {
-      const sel = document.getElementById("currentUserSelect");
-      if (!usersList.length) {
-        usersList.push("مستخدم جديد");
-        userProfiles["مستخدم جديد"] = { avatar: "", blocked: [] };
-      }
-      if (!usersList.includes(currentUser)) {
-        currentUser = usersList[0];
-      }
-      if (!userProfiles[currentUser]) {
-        userProfiles[currentUser] = { avatar: "", blocked: [] };
-      }
-      sel.innerHTML = usersList.map(u => `<option value="${u}" ${u === currentUser ? "selected" : ""}>حسابي: ${u}</option>`).join("");
-    }
+    const fallbackLogo = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23162238'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' fill='%2338bdf8' font-family='Arial' font-weight='bold' font-size='22'%3ETV%3C/text%3E%3C/svg%3E";
 
-    /* ================= التنقل والمشرفون ================= */
-    function goLanding() {
-      document.getElementById("landingView").classList.remove("hidden");
-      document.getElementById("userApp").classList.add("hidden");
-      document.getElementById("adminApp").classList.add("hidden");
-    }
+    fetch(playlistUrl)
+      .then(res => {
+        if (!res.ok) throw new Error('فشل جلب القائمة');
+        return res.text();
+      })
+      .then(data => {
+        const lines = data.split('\n').map(l => l.trim()).filter(Boolean);
+        const foundCountries = new Set();
 
-    function enterUsersMode() {
-      syncUserSwitcher();
-      document.getElementById("landingView").classList.add("hidden");
-      document.getElementById("adminApp").classList.add("hidden");
-      document.getElementById("userApp").classList.remove("hidden");
-      renderAds();
-      updateBadges();
-    }
+        for (let i = 0; i < lines.length; i++) {
+          if (lines[i].startsWith('#EXTINF')) {
+            const info = lines[i];
+            const name = info.split(',').slice(1).join(',').trim() || 'قناة عربية';
 
-    function openAdminGate() {
-      if (currentStaff) {
-        openAdminView();
-        return;
-      }
-      document.getElementById("adminCodeInput").value = "";
-      openModal("adminGateModal");
-    }
+            const groupMatch = info.match(/group-title="([^"]*)"/i);
+            let rawGroup = (groupMatch && groupMatch[1]) ? groupMatch[1].split(';')[0].trim() : 'Undefined';
+            if (!rawGroup) rawGroup = 'Undefined';
+            rawGroup = rawGroup.charAt(0).toUpperCase() + rawGroup.slice(1);
 
-    function verifyAdminCode(e) {
-      e.preventDefault();
-      const code = document.getElementById("adminCodeInput").value.trim();
-      const member = staffMembers.find(s => s.code === code);
-      if (!member) {
-        alert("رمز المشرف غير صحيح!");
-        return;
-      }
-      member.online = true;
-      currentStaff = member;
-      closeModal("adminGateModal");
-      openAdminView();
-    }
+            const logoMatch = info.match(/tvg-logo="([^"]*)"/i);
+            const logo = (logoMatch && logoMatch[1]) ? logoMatch[1] : fallbackLogo;
 
-    function openAdminView() {
-      document.getElementById("landingView").classList.add("hidden");
-      document.getElementById("userApp").classList.add("hidden");
-      document.getElementById("adminApp").classList.remove("hidden");
-      document.getElementById("activeStaffName").textContent = currentStaff.name;
-      renderStaffBox();
-      renderAdmin();
-    }
+            const idMatch = info.match(/tvg-id="([^"]*)"/i);
+            const tvgId = idMatch ? idMatch[1] : '';
+            let countryCode = 'INT';
+            if (tvgId.includes('.')) {
+              const extracted = tvgId.split('.').pop().split('@')[0].toUpperCase();
+              if (countriesDictionary[extracted]) {
+                countryCode = extracted;
+              }
+            }
 
-    function logoutStaff() {
-      if (currentStaff) {
-        currentStaff.online = false;
-        currentStaff = null;
-      }
-      goLanding();
-    }
+            let streamUrl = '';
+            for (let j = i + 1; j < lines.length; j++) {
+              if (!lines[j].startsWith('#')) {
+                streamUrl = lines[j];
+                i = j;
+                break;
+              }
+            }
 
-    function openAddStaffGate() {
-      document.getElementById("masterPassForStaff").value = "";
-      document.getElementById("newStaffName").value = "";
-      document.getElementById("newStaffCode").value = "";
-      document.getElementById("staffGateStep1").classList.remove("hidden");
-      document.getElementById("staffGateStep2").classList.add("hidden");
-      openModal("addStaffGateModal");
-    }
-
-    function unlockAddStaffForm(e) {
-      e.preventDefault();
-      if (document.getElementById("masterPassForStaff").value !== MASTER_ADMIN_CODE) {
-        alert("كلمة المرور غير صحيحة!");
-        return;
-      }
-      document.getElementById("staffGateStep1").classList.add("hidden");
-      document.getElementById("staffGateStep2").classList.remove("hidden");
-    }
-
-    function createNewStaff(e) {
-      e.preventDefault();
-      const name = document.getElementById("newStaffName").value.trim();
-      const code = document.getElementById("newStaffCode").value.trim();
-      if (!name || !code) return;
-      if (staffMembers.some(s => s.code === code)) {
-        alert("هذا الرمز مستخدم بالفعل لمشرف آخر.");
-        return;
-      }
-      staffMembers.push({ name, code, isMaster: false, online: false });
-      closeModal("addStaffGateModal");
-      renderStaffBox();
-      alert(`تمت إضافة المشرف "${name}" بنجاح. يمكنه الدخول باستخدام رمزه الخاص.`);
-    }
-
-    function renderStaffBox() {
-      const onlineCount = staffMembers.filter(s => s.online).length;
-      document.getElementById("onlineStaffCount").textContent = onlineCount;
-      const isMasterLogged = Boolean(currentStaff && currentStaff.isMaster);
-
-      document.getElementById("staffChipsList").innerHTML = staffMembers.map(s => {
-        const canDeleteThisStaff = isMasterLogged && !s.isMaster;
-        return `
-          <div class="staff-chip">
-            <span class="${s.online ? 'green-dot' : 'offline-dot'}"></span>
-            <button type="button" class="staff-name-btn ${canDeleteThisStaff ? 'master-selectable' : ''}"
-              ${canDeleteThisStaff ? `onclick="promptDeleteTarget('staff', '${s.name.replace(/'/g, "\\'")}')"` : ""}>
-              ${s.name}
-            </button>
-            <span style="font-size:0.72rem; color:var(--muted);">(${s.isMaster ? 'المدير العام' : 'مشرف'})</span>
-          </div>
-        `;
-      }).join("");
-    }
-
-    function promptDeleteTarget(kind, targetName) {
-      if (!currentStaff || !currentStaff.isMaster) return;
-      pendingDeleteTarget = { kind, name: targetName };
-      document.getElementById("confirmWordInput").value = "";
-      document.getElementById("masterDeleteTitle").textContent =
-        kind === "staff" ? `حذف المشرف: ${targetName}` : `حذف المستخدم: ${targetName}`;
-      document.getElementById("masterDeleteDesc").textContent =
-        kind === "staff"
-          ? `سيتم حذف حساب المشرف "${targetName}" وإلغاء صلاحية دخوله. للتأكيد اكتب كلمة: نعم`
-          : `سيتم حذف حساب المستخدم "${targetName}" وجميع عروضه وتعليقاته ورسائله. للتأكيد اكتب كلمة: نعم`;
-      openModal("masterDeleteModal");
-    }
-
-    function confirmMasterDelete(e) {
-      e.preventDefault();
-      if (!currentStaff || !currentStaff.isMaster || !pendingDeleteTarget) return;
-      const typed = document.getElementById("confirmWordInput").value.trim();
-      if (typed !== "نعم") {
-        alert('يجب كتابة كلمة "نعم" بالضبط لتأكيد الحذف.');
-        return;
-      }
-
-      const { kind, name } = pendingDeleteTarget;
-      if (kind === "staff") {
-        staffMembers = staffMembers.filter(s => s.name !== name || s.isMaster);
-        renderStaffBox();
-      } else if (kind === "user") {
-        usersList = usersList.filter(u => u !== name);
-        delete userProfiles[name];
-        ads = ads.filter(a => a.owner !== name);
-        ads.forEach(a => {
-          a.comments = a.comments.filter(c => c.author !== name);
-          a.likes = a.likes.filter(u => u !== name);
-        });
-        directMessages = directMessages.filter(m => m.from !== name && m.to !== name);
-        notifications = notifications.filter(n => n.toUser !== name);
-        syncUserSwitcher();
-        renderAdmin();
-      }
-
-      pendingDeleteTarget = null;
-      closeModal("masterDeleteModal");
-    }
-
-    /* ================= صفحة الأفراد: "قريبا" في المنتصف بكل الأقسام ================= */
-    function switchUser(name) {
-      currentUser = name;
-      activeChatPartner = null;
-      updateBadges();
-      renderAds();
-      if (currentDetailAdId) openDetail(currentDetailAdId);
-    }
-
-    function updateBadges() {
-      const prof = userProfiles[currentUser] || { blocked: [] };
-      const unreadNotifs = notifications.filter(n => n.toUser === currentUser && !n.read).length;
-      const nb = document.getElementById("notifBadge");
-      nb.textContent = unreadNotifs;
-      nb.classList.toggle("hidden", unreadNotifs === 0);
-
-      const myMsgs = directMessages.filter(m => m.to === currentUser && !prof.blocked.includes(m.from)).length;
-      const mb = document.getElementById("msgBadge");
-      mb.textContent = myMsgs;
-      mb.classList.toggle("hidden", myMsgs === 0);
-    }
-
-    function renderAds() {
-      const box = document.getElementById("adsList");
-      const q = document.getElementById("searchInput").value.trim();
-      const catText = activeCat === "الكل" ? "جميع الأقسام" : `قسم: ${activeCat}`;
-      const searchText = q ? ` • بحث: "${q}"` : "";
-
-      box.innerHTML = `
-        <div class="soon-main-row">
-          <span class="soon-title">قريبا</span>
-          <span class="soon-gear" aria-label="تحت الإنشاء">⚙️</span>
-        </div>
-        <p class="soon-sub">الموقع تحت الإنشاء — ${catText}${searchText}</p>
-      `;
-    }
-
-    function pickCat(el) {
-      document.querySelectorAll(".cat-tile").forEach(t => t.classList.remove("active"));
-      el.classList.add("active");
-      activeCat = el.dataset.cat;
-      renderAds();
-    }
-
-    function resetUserHome() {
-      document.getElementById("searchInput").value = "";
-      activeCat = "الكل";
-      document.querySelectorAll(".cat-tile").forEach(t => t.classList.toggle("active", t.dataset.cat === "الكل"));
-      renderAds();
-    }
-
-    /* ================= إضافة وتعديل وحذف العروض ================= */
-    function openAddModal(adToEdit = null) {
-      document.getElementById("adFormTitle").textContent = adToEdit ? "تعديل العرض" : "أضف عرض جديد";
-      document.getElementById("editAdId").value = adToEdit ? adToEdit.id : "";
-      document.getElementById("fTitle").value = adToEdit ? adToEdit.title : "";
-      document.getElementById("fCat").value = adToEdit ? adToEdit.cat : "أجهزة";
-      document.getElementById("fCondition").value = adToEdit ? (adToEdit.condition || "مستعمل") : "مستعمل";
-      document.getElementById("fPrice").value = adToEdit && adToEdit.price !== "على السوم" ? adToEdit.price : "";
-      document.getElementById("fPhone").value = adToEdit ? adToEdit.phone : "";
-      document.getElementById("fDesc").value = adToEdit ? adToEdit.desc : "";
-      document.getElementById("fImg").value = "";
-      openModal("adFormModal");
-    }
-
-    function saveAdForm(e) {
-      e.preventDefault();
-      const editId = Number(document.getElementById("editAdId").value);
-      const rawPrice = document.getElementById("fPrice").value.trim();
-      const finalPrice = rawPrice || "على السوم";
-      const file = document.getElementById("fImg").files[0];
-
-      const commit = (imgData) => {
-        if (editId) {
-          const ad = ads.find(x => x.id === editId);
-          if (ad) {
-            ad.title = document.getElementById("fTitle").value;
-            ad.cat = document.getElementById("fCat").value;
-            ad.condition = document.getElementById("fCondition").value;
-            ad.price = finalPrice;
-            ad.phone = document.getElementById("fPhone").value.trim();
-            ad.desc = document.getElementById("fDesc").value;
-            if (imgData) ad.img = imgData;
+            if (streamUrl.startsWith('https://')) {
+              allChannels.push({
+                name,
+                url: streamUrl,
+                logo,
+                categoryKey: rawGroup,
+                countryCode
+              });
+              foundCategoriesSet.add(rawGroup);
+              foundCountries.add(countryCode);
+            }
           }
-        } else {
-          ads.unshift({
-            id: Date.now(),
-            owner: currentUser,
-            title: document.getElementById("fTitle").value,
-            cat: document.getElementById("fCat").value,
-            condition: document.getElementById("fCondition").value,
-            sold: false,
-            price: finalPrice,
-            phone: document.getElementById("fPhone").value.trim(),
-            time: "الآن",
-            img: imgData || "",
-            desc: document.getElementById("fDesc").value,
-            likes: [],
-            mutedUsers: [],
-            comments: []
-          });
         }
-        closeModal("adFormModal");
-        renderAds();
-        if (editId && currentDetailAdId === editId) openDetail(editId);
-      };
 
-      if (file) {
-        const reader = new FileReader();
-        reader.onload = () => commit(reader.result);
-        reader.readAsDataURL(file);
-      } else {
-        commit("");
-      }
-    }
-
-    function toggleSoldStatus(adId) {
-      const ad = ads.find(a => a.id === adId);
-      if (!ad || ad.owner !== currentUser) return;
-      ad.sold = !ad.sold;
-      openDetail(adId);
-    }
-
-    function userDeleteOwnAd(adId) {
-      const idx = ads.findIndex(a => a.id === adId);
-      if (idx === -1) return;
-      const [removed] = ads.splice(idx, 1);
-      trashItems.unshift({ id: Date.now(), type: "ad", data: removed, deletedAt: "الآن (بواسطة المعلن)" });
-      closeModal("detailModal");
-    }
-
-    /* ================= تفاصيل المنتج والتفاعل ================= */
-    function openDetail(adId, highlightNew = false) {
-      const ad = ads.find(x => x.id === adId);
-      if (!ad) {
-        alert("هذا المنتج غير متوفر حالياً أو تم حذفه.");
-        return;
-      }
-      currentDetailAdId = adId;
-      const isOwner = ad.owner === currentUser;
-      const liked = ad.likes.includes(currentUser);
-      const isMuted = ad.mutedUsers.includes(currentUser);
-
-      const controlsHtml = isOwner
-        ? `
-          <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px;">
-            <button class="btn btn-amber" style="flex:1;" onclick="openAddModal(ads.find(a=>a.id===${ad.id}))">✏️ تعديل عرضي</button>
-            <button class="btn ${ad.sold ? 'btn-green' : ''}" style="flex:1;" onclick="toggleSoldStatus(${ad.id})">
-              ${ad.sold ? '✓ إعادة كمتوفر' : '🏷️ تحديد كتم البيع'}
-            </button>
-            <button class="btn btn-red" style="flex:1;" onclick="userDeleteOwnAd(${ad.id})">🗑️ حذف عرضي</button>
-          </div>
-        `
-        : `
-          <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px;">
-            <button class="btn ${liked ? 'btn-red' : ''}" onclick="toggleLike(${ad.id})">
-              ${liked ? '❤️ أعجبني' : '🤍 إعجاب'} (${ad.likes.length})
-            </button>
-            <button class="btn" onclick="reportItem('ad', ${ad.id}, ${ad.id}, '${ad.owner}', '${ad.title.replace(/'/g, "\\'")}')">⚑ إبلاغ عن المنتج</button>
-            <button class="btn" onclick="toggleMuteAd(${ad.id})">
-              ${isMuted ? '🔕 الإشعارات متوقفة (تفعيل)' : '🔔 إيقاف إشعارات هذا المنتج'}
-            </button>
-          </div>
-        `;
-
-      const commentsHtml = ad.comments.length
-        ? ad.comments.map((c, idx) => `
-            <div class="comment-item ${highlightNew && idx === ad.comments.length - 1 ? 'highlight-pulse' : ''}">
-              <div style="display:flex; justify-content:space-between; margin-bottom:4px;">
-                <span class="clickable-name" onclick="openCommentAuthorMenu(${ad.id}, ${c.id}, '${c.author}', '${c.text.replace(/'/g, "\\'")}')">${c.author}</span>
-                <span style="font-size:0.75rem; color:var(--muted);">${c.time}</span>
-              </div>
-              <div>${c.text}</div>
-            </div>
-          `).join("")
-        : `<div style="color:var(--muted); font-size:0.85rem; margin-bottom:8px;">لا توجد تعليقات بعد.</div>`;
-
-      document.getElementById("detailBox").innerHTML = `
-        <div class="modal-head">
-          <h3>${ad.title}</h3>
-          <button class="close-x" onclick="closeDetail()">&times;</button>
-        </div>
-        ${ad.img ? `<img src="${ad.img}" style="width:100%; max-height:240px; object-fit:cover; border-radius:10px; margin-bottom:10px;" />` : ""}
-        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; margin-bottom:8px;">
-          <div class="ad-price-row">
-            <strong style="color:#34d399; font-size:1.05rem;">${ad.price}</strong>
-            <span class="tag-badge">${ad.condition || "مستعمل"}</span>
-            ${ad.sold ? `<span class="tag-badge tag-sold">تم البيع</span>` : ""}
-          </div>
-          <span style="font-size:0.83rem; color:var(--muted);">
-            البائع: <span class="clickable-name" onclick="openSellerMenu(${ad.id}, '${ad.owner}')">${ad.owner}</span> • ${ad.cat}
-          </span>
-        </div>
-        <p style="margin-bottom:12px; font-size:0.93rem;">${ad.desc}</p>
-        ${ad.phone ? `<div style="font-size:0.85rem; color:var(--accent); margin-bottom:10px;">📞 رقم التواصل: ${ad.phone}</div>` : ""}
-        ${controlsHtml}
-        <div style="border-top:1px solid var(--border); padding-top:10px;">
-          <div style="font-weight:700; font-size:0.9rem; margin-bottom:8px;">التعليقات (${ad.comments.length})</div>
-          ${commentsHtml}
-          <form onsubmit="postComment(event, ${ad.id})" style="display:flex; gap:6px; margin-top:8px;">
-            <input type="text" id="newCommentInput" required placeholder="اكتب تعليقك هنا..." style="flex:1; background:var(--bg); border:1px solid var(--border); color:var(--text); padding:8px; border-radius:8px;" />
-            <button type="submit" class="btn btn-blue">إرسال</button>
-          </form>
-        </div>
-      `;
-      openModal("detailModal");
-    }
-
-    function closeDetail() {
-      currentDetailAdId = null;
-      closeModal("detailModal");
-    }
-
-    function toggleLike(adId) {
-      const ad = ads.find(a => a.id === adId);
-      if (!ad) return;
-      const i = ad.likes.indexOf(currentUser);
-      if (i === -1) ad.likes.push(currentUser);
-      else ad.likes.splice(i, 1);
-      openDetail(adId);
-    }
-
-    function toggleMuteAd(adId) {
-      const ad = ads.find(a => a.id === adId);
-      if (!ad) return;
-      const i = ad.mutedUsers.indexOf(currentUser);
-      if (i === -1) ad.mutedUsers.push(currentUser);
-      else ad.mutedUsers.splice(i, 1);
-      openDetail(adId);
-    }
-
-    function postComment(e, adId) {
-      e.preventDefault();
-      const ad = ads.find(a => a.id === adId);
-      const input = document.getElementById("newCommentInput");
-      const text = input.value.trim();
-      if (!ad || !text) return;
-
-      ad.comments.push({ id: Date.now(), author: currentUser, text, time: "الآن" });
-
-      const recipients = new Set([ad.owner, ...ad.comments.map(c => c.author)]);
-      recipients.delete(currentUser);
-      recipients.forEach(user => {
-        if (!ad.mutedUsers.includes(user)) {
-          notifications.unshift({
-            id: Date.now() + Math.random(),
-            toUser: user,
-            adId: ad.id,
-            text: `علّق ${currentUser} على عرض "${ad.title}": ${text}`,
-            read: false,
-            time: "الآن"
-          });
-        }
+        totalCounter.textContent = `${allChannels.length} قناة مباشرة`;
+        buildCategoryButtons(foundCategoriesSet);
+        buildCountryDropdown(foundCountries);
+        updateHomeButtonVisibility();
+        renderChannels();
+      })
+      .catch(err => {
+        grid.innerHTML = '<div class="empty-state">تعذر تحميل قائمة القنوات. تأكد من اتصالك بالإنترنت وأعد المحاولة.</div>';
+        totalCounter.textContent = 'غير متصل';
+        console.error(err);
       });
 
-      updateBadges();
-      openDetail(adId, true);
+    function getCategoryMeta(catKey) {
+      return categoryDictionary[catKey] || { label: catKey, icon: '📡' };
     }
 
-    /* ================= الضغط على اسم البائع أو صاحب التعليق ================= */
-    function openSellerMenu(adId, sellerName) {
-      if (sellerName === currentUser) {
-        alert("هذا عرضك أنت.");
-        return;
-      }
-      const ad = ads.find(a => a.id === adId);
-      const isBlocked = userProfiles[currentUser].blocked.includes(sellerName);
-      document.getElementById("userActionContent").innerHTML = `
-        <div class="modal-head">
-          <h3>خيارات البائع: ${sellerName}</h3>
-          <button class="close-x" onclick="closeModal('userActionModal')">&times;</button>
-        </div>
-        ${isBlocked
-          ? `<div style="color:var(--red); font-size:0.85rem; margin-bottom:10px;">هذا المستخدم محظور لديك. يمكنك إلغاء الحظر من ملفك الشخصي.</div>`
-          : `<form onsubmit="sendPrivateMessageFirst(event, ${adId}, '${sellerName}', '${ad.title.replace(/'/g, "\\'")}')">
-              <div class="field">
-                <textarea id="pmTextInput" rows="3" required placeholder="اكتب رسالتك الشخصية لـ ${sellerName}..."></textarea>
-              </div>
-              <button type="submit" class="btn btn-blue" style="width:100%;">✉️ إرسال رسالة شخصية</button>
-            </form>`
-        }
-      `;
-      openModal("userActionModal");
+    function updateHomeButtonVisibility() {
+      const isFiltered = selectedCategory !== 'ALL' || countryFilter.value !== 'ALL';
+      homeBtn.classList.toggle('visible', isFiltered);
     }
 
-    function sendPrivateMessageFirst(e, adId, toSeller, adTitle) {
-      e.preventDefault();
-      const text = document.getElementById("pmTextInput").value.trim();
-      if (!text) return;
-      directMessages.push({ id: Date.now(), adId, adTitle, from: currentUser, to: toSeller, text, time: "الآن" });
-      closeModal("userActionModal");
-      updateBadges();
-      openMessagesModal(toSeller, adId, adTitle);
+    function goHome() {
+      selectedCategory = 'ALL';
+      countryFilter.value = 'ALL';
+      buildCategoryButtons(foundCategoriesSet);
+      updateHomeButtonVisibility();
+      renderChannels();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
-    function openCommentAuthorMenu(adId, commentId, authorName, commentText) {
-      if (authorName === currentUser) {
-        alert("هذا تعليقك أنت.");
-        return;
-      }
-      document.getElementById("userActionContent").innerHTML = `
-        <div class="modal-head">
-          <h3>المعلق: ${authorName}</h3>
-          <button class="close-x" onclick="closeModal('userActionModal')">&times;</button>
-        </div>
-        <p style="font-size:0.84rem; color:var(--muted); margin-bottom:12px;">
-          لا يمكن إرسال رسائل خاصة بين المتصفحين، ولكن يمكنك الإبلاغ عن التعليق المخالف:
-        </p>
-        <button class="btn btn-red" style="width:100%;" onclick="closeModal('userActionModal'); reportItem('comment', ${commentId}, ${adId}, '${authorName}', '${commentText.replace(/'/g, "\\'")}')">
-          ⚑ إبلاغ عن تعليق ${authorName}
+    function handleCountryChange() {
+      updateHomeButtonVisibility();
+      renderChannels();
+    }
+
+    function buildCategoryButtons(categoriesSet) {
+      let html = `
+        <button class="cat-btn ${selectedCategory === 'ALL' ? 'active' : ''}" onclick="setCategory('ALL', this)">
+          <span>✨ الكل</span>
+          <span class="count-pill">${allChannels.length}</span>
+        </button>
+        <button class="cat-btn ${selectedCategory === 'FAV' ? 'active' : ''}" onclick="setCategory('FAV', this)">
+          <span>★ المفضلة</span>
+          <span class="count-pill">${favorites.length}</span>
         </button>
       `;
-      openModal("userActionModal");
-    }
 
-    /* ================= الرسائل الشخصية ================= */
-    function openMessagesModal(partner = null, adId = null, adTitle = "") {
-      if (partner) {
-        activeChatPartner = partner;
-        activeChatAdId = adId;
-        activeChatAdTitle = adTitle;
-      }
-      renderMessagesView();
-      openModal("msgModal");
-    }
+      const priority = ['News', 'General', 'Kids', 'Sports', 'Movies', 'Series', 'Religious', 'Documentary'];
+      const sorted = Array.from(categoriesSet).sort((a, b) => {
+        const idxA = priority.indexOf(a);
+        const idxB = priority.indexOf(b);
+        if (idxA !== -1 && idxB !== -1) return idxA - idxB;
+        if (idxA !== -1) return -1;
+        if (idxB !== -1) return 1;
+        return getCategoryMeta(a).label.localeCompare(getCategoryMeta(b).label, 'ar');
+      });
 
-    function renderMessagesView() {
-      const box = document.getElementById("msgBox");
-      const titleEl = document.getElementById("msgModalTitle");
-      const blockedList = userProfiles[currentUser].blocked;
-
-      if (activeChatPartner) {
-        titleEl.textContent = `💬 محادثة مع ${activeChatPartner}`;
-        const thread = directMessages.filter(m =>
-          ((m.from === currentUser && m.to === activeChatPartner) || (m.from === activeChatPartner && m.to === currentUser)) &&
-          (!activeChatAdId || m.adId === activeChatAdId)
-        );
-        const isBlocked = blockedList.includes(activeChatPartner);
-
-        box.innerHTML = `
-          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; margin-bottom:10px; padding-bottom:8px; border-bottom:1px solid var(--border);">
-            <button class="btn" onclick="activeChatPartner=null; renderMessagesView();">→ قائمة المحادثات</button>
-            <div style="display:flex; gap:6px; flex-wrap:wrap;">
-              <button class="btn btn-red" onclick="deleteConversation('${activeChatPartner}', ${activeChatAdId || 'null'})">🗑️ حذف المحادثة</button>
-              <button class="btn btn-amber" onclick="reportChat('${activeChatPartner}')">⚑ إبلاغ</button>
-              ${!isBlocked ? `<button class="btn btn-red" onclick="blockUser('${activeChatPartner}')">🚫 حظر</button>` : `<span style="color:var(--red); font-size:0.8rem;">محظور</span>`}
-            </div>
-          </div>
-          <div style="font-size:0.8rem; color:var(--muted); margin-bottom:8px;">المنتج: ${activeChatAdTitle || "إعلان مباشر"}</div>
-          <div style="max-height:260px; overflow-y:auto; margin-bottom:10px;">
-            ${thread.length ? thread.map(m => `
-              <div class="chat-bubble ${m.from === currentUser ? 'mine' : ''}">
-                <div style="display:flex; justify-content:space-between; font-size:0.76rem; color:var(--muted); margin-bottom:3px;">
-                  <strong>${m.from}</strong>
-                  <span>${m.time}</span>
-                </div>
-                <div>${m.text}</div>
-              </div>
-            `).join("") : `<div style="color:var(--muted); text-align:center; padding:16px;">لا توجد رسائل في هذه المحادثة.</div>`}
-          </div>
-          ${isBlocked
-            ? `<div style="color:var(--red); font-size:0.85rem; text-align:center;">لا يمكنك المراسلة لأن هذا المستخدم محظور.</div>`
-            : `<form onsubmit="sendReplyMessage(event)" style="display:flex; gap:6px;">
-                <input type="text" id="replyInput" required placeholder="اكتب ردك هنا..." style="flex:1; background:var(--bg); border:1px solid var(--border); color:var(--text); padding:8px 10px; border-radius:8px;" />
-                <button type="submit" class="btn btn-blue">رد</button>
-              </form>`
-          }
+      sorted.forEach(catKey => {
+        const count = allChannels.filter(c => c.categoryKey === catKey).length;
+        if (count === 0) return;
+        const meta = getCategoryMeta(catKey);
+        const activeClass = selectedCategory === catKey ? 'active' : '';
+        html += `
+          <button class="cat-btn ${activeClass}" onclick="setCategory('${catKey}', this)">
+            <span>${meta.icon} ${meta.label}</span>
+            <span class="count-pill">${count}</span>
+          </button>
         `;
+      });
+
+      categoriesBar.innerHTML = html;
+    }
+
+    function buildCountryDropdown(countriesSet) {
+      countryFilter.innerHTML = `<option value="ALL">🌐 كل الدول</option>`;
+
+      const sorted = Array.from(countriesSet).sort((a, b) => {
+        const metaA = countriesDictionary[a] || { name: a, priority: 3 };
+        const metaB = countriesDictionary[b] || { name: b, priority: 3 };
+        if (metaA.priority !== metaB.priority) return metaA.priority - metaB.priority;
+        return metaA.name.localeCompare(metaB.name, 'ar');
+      });
+
+      sorted.forEach(code => {
+        const meta = countriesDictionary[code] || { name: code, flag: '🌐' };
+        const opt = document.createElement('option');
+        opt.value = code;
+        opt.textContent = `${meta.flag} ${meta.name}`;
+        countryFilter.appendChild(opt);
+      });
+    }
+
+    function setCategory(cat, btnElement) {
+      selectedCategory = cat;
+      document.querySelectorAll('.cat-btn').forEach(b => b.classList.remove('active'));
+      btnElement.classList.add('active');
+      updateHomeButtonVisibility();
+      renderChannels();
+    }
+
+    function toggleFavorite(e, url) {
+      e.stopPropagation();
+      if (favorites.includes(url)) {
+        favorites = favorites.filter(u => u !== url);
+      } else {
+        favorites.push(url);
+      }
+      localStorage.setItem('aljamry_tv_favs', JSON.stringify(favorites));
+      buildCategoryButtons(foundCategoriesSet);
+      renderChannels();
+    }
+
+    function renderChannels() {
+      const selectedCountry = countryFilter.value;
+
+      const filtered = allChannels.filter(ch => {
+        const matchCat =
+          selectedCategory === 'ALL' ? true :
+          selectedCategory === 'FAV' ? favorites.includes(ch.url) :
+          ch.categoryKey === selectedCategory;
+        const matchCountry = selectedCountry === 'ALL' || ch.countryCode === selectedCountry;
+        return matchCat && matchCountry;
+      });
+
+      if (filtered.length === 0) {
+        grid.innerHTML = '<div class="empty-state">لا توجد قنوات مطابقة للخيارات الحالية.</div>';
         return;
       }
 
-      titleEl.textContent = "✉️ الرسائل الشخصية";
-      const convMap = new Map();
-      directMessages.forEach(m => {
-        const other = m.from === currentUser ? m.to : m.from;
-        if (m.from !== currentUser && blockedList.includes(other)) return;
-        const key = `${other}__${m.adId || 0}`;
-        convMap.set(key, { partner: other, adId: m.adId, adTitle: m.adTitle, lastText: m.text, time: m.time });
+      grid.innerHTML = filtered.map(ch => {
+        const isFav = favorites.includes(ch.url);
+        const isPlaying = currentPlayingUrl === ch.url;
+        return `
+          <div class="channel-card ${isPlaying ? 'playing' : ''}" onclick="playChannel('${ch.url.replace(/'/g, "\\'")}', '${ch.name.replace(/'/g, "\\'")}')">
+            <button class="fav-btn ${isFav ? 'active' : ''}" onclick="toggleFavorite(event, '${ch.url.replace(/'/g, "\\'")}')" title="إضافة للمفضلة">★</button>
+            <div class="logo-box">
+              <img src="${ch.logo}" alt="${ch.name}" loading="lazy" onerror="this.src='${fallbackLogo}'">
+            </div>
+            <div class="ch-name">${ch.name}</div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function resetQualityOptions() {
+      qualitySelect.innerHTML = '<option value="-1">الجودة: تلقائي</option>';
+    }
+
+    function populateQualityOptions(levels) {
+      resetQualityOptions();
+      if (!levels || levels.length <= 1) return;
+
+      const seen = new Set();
+      levels.forEach((lvl, index) => {
+        const label = lvl.height ? `${lvl.height}p` : `جودة ${index + 1}`;
+        if (!seen.has(`${index}-${label}`)) {
+          seen.add(`${index}-${label}`);
+          const opt = document.createElement('option');
+          opt.value = String(index);
+          opt.textContent = label;
+          qualitySelect.appendChild(opt);
+        }
       });
-
-      const convs = Array.from(convMap.values());
-      if (!convs.length) {
-        box.innerHTML = `<div style="color:var(--muted); text-align:center; padding:24px;">لا توجد محادثات حالياً.</div>`;
-        return;
-      }
-
-      box.innerHTML = convs.map(c => `
-        <div class="admin-card" style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
-          <div style="flex:1; cursor:pointer;" onclick="openMessagesModal('${c.partner}', ${c.adId || 'null'}, '${(c.adTitle || '').replace(/'/g, "\\'")}')">
-            <strong style="color:var(--accent);">${c.partner}</strong>
-            <span style="font-size:0.76rem; color:var(--muted);"> • ${c.adTitle || "منتج"}</span>
-            <div style="font-size:0.86rem; margin-top:3px;">${c.lastText}</div>
-          </div>
-          <button class="btn btn-red" style="padding:5px 9px;" onclick="deleteConversation('${c.partner}', ${c.adId || 'null'})">حذف</button>
-        </div>
-      `).join("");
     }
 
-    function sendReplyMessage(e) {
-      e.preventDefault();
-      const input = document.getElementById("replyInput");
-      const text = input.value.trim();
-      if (!text || !activeChatPartner) return;
-      directMessages.push({ id: Date.now(), adId: activeChatAdId, adTitle: activeChatAdTitle, from: currentUser, to: activeChatPartner, text, time: "الآن" });
-      updateBadges();
-      renderMessagesView();
+    function changeQuality(levelIndex) {
+      if (!hls) return;
+      const idx = parseInt(levelIndex, 10);
+      hls.currentLevel = idx;
+      hls.nextLevel = idx;
     }
 
-    function deleteConversation(partner, adId) {
-      directMessages = directMessages.filter(m => {
-        const matchPair = (m.from === currentUser && m.to === partner) || (m.from === partner && m.to === currentUser);
-        const matchAd = !adId || m.adId === adId;
-        return !(matchPair && matchAd);
-      });
-      if (activeChatPartner === partner) activeChatPartner = null;
-      updateBadges();
-      renderMessagesView();
-    }
+    async function toggleFullscreen() {
+      const fsElement = document.fullscreenElement || document.webkitFullscreenElement;
+      const isPseudoFs = playerWrapper.classList.contains('pseudo-fullscreen');
 
-    function reportChat(partner) {
-      const lastMsg = [...directMessages].reverse().find(m => m.from === partner && m.to === currentUser);
-      const sample = lastMsg ? lastMsg.text : `رسائل مزعجة من ${partner}`;
-      reportItem("message", Date.now(), activeChatAdId || 0, partner, sample);
-    }
+      try {
+        if (fsElement) {
+          if (document.exitFullscreen) await document.exitFullscreen();
+          else if (document.webkitExitFullscreen) await document.webkitExitFullscreen();
+          playerWrapper.classList.remove('pseudo-fullscreen');
+          return;
+        }
 
-    function blockUser(targetUser) {
-      if (targetUser === currentUser) return;
-      const list = userProfiles[currentUser].blocked;
-      if (!list.includes(targetUser)) list.push(targetUser);
-      updateBadges();
-      renderMessagesView();
-      alert(`تم حظر ${targetUser} وإضافته إلى قائمة الحظر في ملفك الشخصي.`);
-    }
+        if (isPseudoFs) {
+          playerWrapper.classList.remove('pseudo-fullscreen');
+          fullscreenBtn.textContent = '⛶';
+          return;
+        }
 
-    function unblockUser(targetUser) {
-      userProfiles[currentUser].blocked = userProfiles[currentUser].blocked.filter(u => u !== targetUser);
-      updateBadges();
-      renderProfileView();
-    }
-
-    /* ================= الملف الشخصي ================= */
-    function openProfileModal() {
-      activeProfileTab = "myAds";
-      renderProfileView();
-      openModal("profileModal");
-    }
-
-    function renderProfileView() {
-      const prof = userProfiles[currentUser] || { avatar: "", blocked: [] };
-      const myAds = ads.filter(a => a.owner === currentUser);
-      const engagedAds = ads.filter(a => a.likes.includes(currentUser) || a.comments.some(c => c.author === currentUser));
-
-      let tabBody = "";
-
-      if (activeProfileTab === "myAds") {
-        tabBody = myAds.length
-          ? myAds.map(a => `
-              <div class="admin-card" style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
-                <div>
-                  <strong style="color:var(--accent);">${a.title}</strong>
-                  <div style="font-size:0.8rem; color:var(--muted);">${a.price} • ${a.sold ? "تم البيع" : "متاح"}</div>
-                </div>
-                <div style="display:flex; gap:6px;">
-                  <button class="btn btn-amber" onclick="closeModal('profileModal'); openAddModal(ads.find(x=>x.id===${a.id}))">تعديل</button>
-                  <button class="btn btn-red" onclick="userDeleteOwnAd(${a.id}); renderProfileView();">حذف</button>
-                </div>
-              </div>
-            `).join("")
-          : `<div style="color:var(--muted); text-align:center; padding:18px;">لم تنشر أي عروض بعد.</div>`;
-      }
-
-      if (activeProfileTab === "engaged") {
-        tabBody = engagedAds.length
-          ? engagedAds.map(a => {
-              const hasLike = a.likes.includes(currentUser);
-              const myCommentsCount = a.comments.filter(c => c.author === currentUser).length;
-              return `
-                <div class="admin-card" style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
-                  <div style="cursor:pointer;" onclick="closeModal('profileModal'); openDetail(${a.id})">
-                    <strong style="color:var(--accent);">${a.title}</strong>
-                    <div style="font-size:0.8rem; color:var(--muted);">
-                      ${hasLike ? "❤️ معجب به" : ""} ${myCommentsCount ? `• 💬 ${myCommentsCount} تعليق منك` : ""}
-                    </div>
-                  </div>
-                  <button class="btn btn-red" onclick="removeEngagement(${a.id})">🗑️ حذف التفاعل</button>
-                </div>
-              `;
-            }).join("")
-          : `<div style="color:var(--muted); text-align:center; padding:18px;">لا توجد منشورات تفاعلت معها حالياً.</div>`;
-      }
-
-      if (activeProfileTab === "blocked") {
-        tabBody = prof.blocked.length
-          ? prof.blocked.map(u => `
-              <div class="admin-card" style="display:flex; justify-content:space-between; align-items:center;">
-                <span class="clickable-name" onclick="toggleUnblockBtn('unblock_${u}')">${u}</span>
-                <button id="unblock_${u}" class="btn btn-green" onclick="unblockUser('${u}')">إلغاء الحظر</button>
-              </div>
-            `).join("")
-          : `<div style="color:var(--muted); text-align:center; padding:18px;">قائمة الحظر فارغة.</div>`;
-      }
-
-      document.getElementById("profileBox").innerHTML = `
-        <div class="profile-header">
-          <div class="avatar-circle">
-            ${prof.avatar ? `<img src="${prof.avatar}" alt="${currentUser}" />` : `<span>👤</span>`}
-          </div>
-          <div style="flex:1;">
-            <div style="font-size:1.1rem; font-weight:800;">${currentUser}</div>
-            <label class="btn" style="display:inline-block; margin-top:6px; cursor:pointer;">
-              📷 تغيير الصورة الشخصية
-              <input type="file" accept="image/*" style="display:none;" onchange="changeAvatar(event)" />
-            </label>
-          </div>
-        </div>
-
-        <div class="sub-tabs">
-          <button class="sub-tab ${activeProfileTab === 'myAds' ? 'active' : ''}" onclick="activeProfileTab='myAds'; renderProfileView();">منشوراتي (${myAds.length})</button>
-          <button class="sub-tab ${activeProfileTab === 'engaged' ? 'active' : ''}" onclick="activeProfileTab='engaged'; renderProfileView();">تفاعلاتي (${engagedAds.length})</button>
-          <button class="sub-tab ${activeProfileTab === 'blocked' ? 'active' : ''}" onclick="activeProfileTab='blocked'; renderProfileView();">قائمة الحظر (${prof.blocked.length})</button>
-        </div>
-
-        <div>${tabBody}</div>
-      `;
-    }
-
-    function changeAvatar(e) {
-      const file = e.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = () => {
-        userProfiles[currentUser].avatar = reader.result;
-        renderProfileView();
-      };
-      reader.readAsDataURL(file);
-    }
-
-    function removeEngagement(adId) {
-      const ad = ads.find(a => a.id === adId);
-      if (!ad) return;
-      ad.likes = ad.likes.filter(u => u !== currentUser);
-      ad.comments = ad.comments.filter(c => c.author !== currentUser);
-      renderProfileView();
-    }
-
-    function toggleUnblockBtn(btnId) {
-      const btn = document.getElementById(btnId);
-      if (btn) btn.classList.toggle("hidden");
-    }
-
-    /* ================= الإشعارات والبلاغات ================= */
-    function openNotificationsModal() {
-      const mine = notifications.filter(n => n.toUser === currentUser);
-      const list = document.getElementById("notifList");
-      list.innerHTML = mine.length
-        ? mine.map(n => `
-            <div class="admin-card" style="cursor:pointer; border-color:${n.read ? 'var(--border)' : 'var(--accent)'};" onclick="clickNotification(${n.id}, ${n.adId})">
-              <div style="font-size:0.88rem;">${n.text}</div>
-              <div style="font-size:0.75rem; color:var(--muted); margin-top:4px;">🕒 ${n.time} — اضغط للذهاب للمنتج</div>
-            </div>
-          `).join("")
-        : `<div style="color:var(--muted); text-align:center; padding:20px;">لا توجد إشعارات لك حالياً.</div>`;
-      openModal("notifModal");
-    }
-
-    function clickNotification(notifId, adId) {
-      const n = notifications.find(x => x.id === notifId);
-      if (n) n.read = true;
-      updateBadges();
-      closeModal("notifModal");
-      openDetail(adId, true);
-    }
-
-    function reportItem(type, targetId, adId, reportedUser, preview) {
-      const reason = prompt("اكتب سبب البلاغ باختصار:", "محتوى مخالف أو مسيء");
-      if (!reason) return;
-      reports.unshift({ id: Date.now(), type, targetId, adId, reportedUser, preview, reason, reporter: currentUser, time: "الآن" });
-      alert("تم إرسال البلاغ إلى لوحة تحكم المشرفين.");
-    }
-
-    /* ================= لوحة تحكم المشرفين وصلاحياتهم ================= */
-    function staffLabel() {
-      return currentStaff ? currentStaff.name : "مشرف";
-    }
-
-    function switchAdminTab(btn) {
-      document.querySelectorAll(".admin-tab").forEach(t => t.classList.remove("active"));
-      btn.classList.add("active");
-      activeAdminTab = btn.dataset.tab;
-      renderAdmin();
-    }
-
-    function renderAdmin() {
-      document.getElementById("countReports").textContent = reports.length;
-      document.getElementById("countUsers").textContent = usersList.length;
-      document.getElementById("countTrash").textContent = trashItems.length;
-      document.getElementById("countArchive").textContent = archiveItems.length;
-
-      const isMasterLogged = Boolean(currentStaff && currentStaff.isMaster);
-      const panel = document.getElementById("adminPanelContent");
-
-      if (activeAdminTab === "reports") {
-        panel.innerHTML = reports.length
-          ? reports.map(r => `
-              <div class="admin-card">
-                <div style="display:flex; justify-content:space-between; font-size:0.8rem; color:var(--amber);">
-                  <span>النوع: ${r.type === 'ad' ? 'منشور' : r.type === 'comment' ? 'تعليق' : 'رسالة شخصية'}</span>
-                  <span>المُبلّغ عنه: <strong>${r.reportedUser}</strong></span>
-                </div>
-                <div style="margin:6px 0; font-size:0.92rem;">"${r.preview}"</div>
-                <div style="font-size:0.8rem; color:var(--muted);">السبب: ${r.reason} (بواسطة ${r.reporter})</div>
-                <div class="admin-actions">
-                  ${r.adId ? `<button class="btn btn-blue" onclick="goToReportedItem(${r.adId})">👁️ الذهاب للعنصر</button>` : ""}
-                  <button class="btn btn-red" onclick="adminDeleteFromReport(${r.id})">🗑️ حذف ونقل للمحذوفات</button>
-                  <button class="btn btn-amber" onclick="adminArchiveFromReport(${r.id})">🗄️ أرشفة المخرب</button>
-                  <button class="btn" onclick="dismissReport(${r.id})">تجاهل</button>
-                </div>
-              </div>
-            `).join("")
-          : `<div class="admin-card" style="text-align:center; color:var(--muted);">لا توجد بلاغات معلقة حالياً.</div>`;
-      }
-
-      if (activeAdminTab === "allContent") {
-        panel.innerHTML = ads.map(a => `
-          <div class="admin-card">
-            <div style="display:flex; justify-content:space-between;">
-              <strong style="color:var(--accent);">${a.title}</strong>
-              <span style="font-size:0.8rem; color:var(--muted);">المعلن: ${a.owner}</span>
-            </div>
-            <p style="font-size:0.86rem; margin:6px 0;">${a.desc}</p>
-            <div class="admin-actions">
-              <button class="btn btn-red" onclick="adminDeleteAd(${a.id})">🗑️ حذف المنشور</button>
-              <button class="btn btn-amber" onclick="adminArchiveAd(${a.id})">🗄️ أرشفة في سجل المخربين</button>
-            </div>
-            ${a.comments.length ? `
-              <div style="margin-top:10px; padding-top:8px; border-top:1px solid var(--border);">
-                ${a.comments.map(c => `
-                  <div style="display:flex; justify-content:space-between; align-items:center; background:var(--bg); padding:6px 8px; border-radius:6px; margin-bottom:5px; font-size:0.83rem;">
-                    <span><strong>${c.author}:</strong> ${c.text}</span>
-                    <div style="display:flex; gap:5px;">
-                      <button class="btn btn-red" style="padding:3px 8px; font-size:0.75rem;" onclick="adminDeleteComment(${a.id}, ${c.id})">حذف</button>
-                      <button class="btn btn-amber" style="padding:3px 8px; font-size:0.75rem;" onclick="adminArchiveComment(${a.id}, ${c.id})">أرشفة</button>
-                    </div>
-                  </div>
-                `).join("")}
-              </div>
-            ` : ""}
-          </div>
-        `).join("") || `<div class="admin-card" style="text-align:center;color:var(--muted);">لا توجد منشورات حالياً.</div>`;
-      }
-
-      if (activeAdminTab === "users") {
-        panel.innerHTML = usersList.length
-          ? usersList.map(u => {
-              const userAdsCount = ads.filter(a => a.owner === u).length;
-              return `
-                <div class="admin-card" style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
-                  <div>
-                    <span class="${isMasterLogged ? 'clickable-name' : ''}"
-                      ${isMasterLogged ? `onclick="promptDeleteTarget('user', '${u.replace(/'/g, "\\'")}')"` : ""}>
-                      ${u}
-                    </span>
-                    <div style="font-size:0.78rem; color:var(--muted);">عدد عروضه: ${userAdsCount}</div>
-                  </div>
-                  ${isMasterLogged
-                    ? `<button class="btn btn-red" onclick="promptDeleteTarget('user', '${u.replace(/'/g, "\\'")}')">حذف المستخدم</button>`
-                    : `<span style="font-size:0.78rem; color:var(--muted);">متاح للمدير العام فقط</span>`
-                  }
-                </div>
-              `;
-            }).join("")
-          : `<div class="admin-card" style="text-align:center; color:var(--muted);">لا يوجد مستخدمون.</div>`;
-      }
-
-      if (activeAdminTab === "trash") {
-        panel.innerHTML = trashItems.length
-          ? trashItems.map(t => `
-              <div class="admin-card">
-                <div style="font-size:0.8rem; color:var(--red); margin-bottom:4px;">
-                  محذوف (${t.type === 'ad' ? 'منشور وصوره' : 'تعليق'}) • ${t.deletedAt}
-                </div>
-                ${t.type === 'ad'
-                  ? `<div><strong>${t.data.title}</strong> — المعلن: ${t.data.owner}</div>
-                     <div style="font-size:0.85rem; color:var(--muted);">${t.data.desc}</div>
-                     ${t.data.img ? `<img src="${t.data.img}" style="width:90px; height:70px; object-fit:cover; border-radius:6px; margin-top:6px;" />` : ""}`
-                  : `<div><strong>${t.data.author}:</strong> ${t.data.text}</div>`
-                }
-                <div class="admin-actions">
-                  <button class="btn btn-green" onclick="restoreTrashItem(${t.id})">↩️ إرجاع (حُذف بالخطأ)</button>
-                  ${isMasterLogged ? `<button class="btn btn-red" onclick="purgeTrashItem(${t.id})">❌ حذف نهائي</button>` : `<span style="font-size:0.78rem; color:var(--muted);">الحذف النهائي متاح للرمز الأساسي فقط</span>`}
-                </div>
-              </div>
-            `).join("")
-          : `<div class="admin-card" style="text-align:center; color:var(--muted);">سلة المحذوفات فارغة.</div>`;
-      }
-
-      if (activeAdminTab === "archive") {
-        panel.innerHTML = archiveItems.length
-          ? archiveItems.map(ar => `
-              <div class="admin-card" style="border-color:var(--amber);">
-                <div style="display:flex; justify-content:space-between; font-size:0.82rem; color:var(--amber);">
-                  <span>⚠️ حساب مرصود: <strong>${ar.offender}</strong></span>
-                  <span>${ar.archivedAt}</span>
-                </div>
-                <div style="margin-top:6px; font-size:0.9rem;">${ar.content}</div>
-                ${ar.img ? `<img src="${ar.img}" style="width:90px; height:70px; object-fit:cover; border-radius:6px; margin-top:6px;" />` : ""}
-              </div>
-            `).join("")
-          : `<div class="admin-card" style="text-align:center; color:var(--muted);">الأرشيف فارغ حالياً.</div>`;
+        if (playerWrapper.requestFullscreen) {
+          await playerWrapper.requestFullscreen();
+        } else if (playerWrapper.webkitRequestFullscreen) {
+          await playerWrapper.webkitRequestFullscreen();
+        } else if (video.requestFullscreen) {
+          await video.requestFullscreen();
+        } else if (video.webkitEnterFullscreen) {
+          video.webkitEnterFullscreen();
+        } else {
+          playerWrapper.classList.add('pseudo-fullscreen');
+          fullscreenBtn.textContent = '✕⤢';
+        }
+      } catch (err) {
+        playerWrapper.classList.toggle('pseudo-fullscreen');
+        const active = playerWrapper.classList.contains('pseudo-fullscreen');
+        fullscreenBtn.textContent = active ? '✕⤢' : '⛶';
       }
     }
 
-    function goToReportedItem(adId) {
-      enterUsersMode();
-      openDetail(adId, true);
+    document.addEventListener('fullscreenchange', () => {
+      const isFs = Boolean(document.fullscreenElement || document.webkitFullscreenElement);
+      fullscreenBtn.textContent = isFs ? '✕⤢' : '⛶';
+    });
+
+    function destroyStream() {
+      if (hls) {
+        hls.stopLoad();
+        hls.detachMedia();
+        hls.destroy();
+        hls = null;
+      }
+      resetQualityOptions();
+      video.removeAttribute('src');
+      video.load();
     }
 
-    function adminDeleteFromReport(reportId) {
-      const r = reports.find(x => x.id === reportId);
-      if (!r) return;
-      if (r.type === "ad") adminDeleteAd(r.targetId);
-      else if (r.type === "comment") adminDeleteComment(r.adId, r.targetId);
-      reports = reports.filter(x => x.id !== reportId);
-      renderAdmin();
+    function initStream(url, autoPlay = true) {
+      resetQualityOptions();
+
+      if (Hls.isSupported()) {
+        if (hls) {
+          hls.stopLoad();
+          hls.detachMedia();
+          hls.destroy();
+        }
+        hls = new Hls({
+          maxBufferLength: 10,
+          maxMaxBufferLength: 15
+        });
+        hls.loadSource(url);
+        hls.attachMedia(video);
+
+        hls.on(Hls.Events.MANIFEST_PARSED, (_, data) => {
+          populateQualityOptions(data.levels || hls.levels);
+          if (autoPlay) {
+            video.play().catch(() => {});
+            statusMsg.textContent = '● البث يعمل';
+            statusMsg.style.color = '#10b981';
+          }
+        });
+
+        hls.on(Hls.Events.ERROR, (_, data) => {
+          if (data.fatal) {
+            statusMsg.textContent = '⚠️ تعذر تشغيل البث (القناة متوقفة حالياً من المصدر)';
+            statusMsg.style.color = '#ef4444';
+          }
+        });
+      } else if (video.canPlayType('application/vnd.apple.mpegurl')) {
+        video.src = url;
+        if (autoPlay) {
+          video.play().catch(() => {});
+          statusMsg.textContent = '● البث يعمل';
+          statusMsg.style.color = '#10b981';
+        }
+      } else {
+        statusMsg.textContent = 'المتصفح لا يدعم تشغيل بث HLS.';
+      }
     }
 
-    function adminArchiveFromReport(reportId) {
-      const r = reports.find(x => x.id === reportId);
-      if (!r) return;
-      if (r.type === "ad") adminArchiveAd(r.targetId);
-      else if (r.type === "comment") adminArchiveComment(r.adId, r.targetId);
-      else {
-        archiveItems.unshift({
-          id: Date.now(),
-          type: "message",
-          offender: r.reportedUser,
-          content: `رسالة مبلّغ عنها: ${r.preview} — بواسطة المشرف: ${staffLabel()}`,
-          img: "",
-          archivedAt: "الآن"
+    function playChannel(url, name) {
+      if (!url) return;
+      currentPlayingUrl = url;
+      isPausedByUser = false;
+      isResuming = false;
+      playerWrapper.classList.add('active');
+      currentChannelTitle.textContent = `📺 تشاهد الآن: ${name}`;
+      statusMsg.textContent = 'جاري الاتصال بالبث...';
+      statusMsg.style.color = '#38bdf8';
+      renderChannels();
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      initStream(url, true);
+    }
+
+    async function closePlayer() {
+      const fsElement = document.fullscreenElement || document.webkitFullscreenElement;
+      if (fsElement) {
+        try {
+          if (document.exitFullscreen) await document.exitFullscreen();
+          else if (document.webkitExitFullscreen) await document.webkitExitFullscreen();
+        } catch (_) {}
+      }
+      playerWrapper.classList.remove('pseudo-fullscreen');
+      fullscreenBtn.textContent = '⛶';
+      isPausedByUser = false;
+      isResuming = false;
+      currentPlayingUrl = '';
+      destroyStream();
+      playerWrapper.classList.remove('active');
+      currentChannelTitle.textContent = 'اختر قناة';
+      statusMsg.textContent = 'تم إغلاق المشغل';
+      renderChannels();
+    }
+
+    video.addEventListener('pause', () => {
+      if (!currentPlayingUrl) return;
+      isPausedByUser = true;
+      if (hls) {
+        hls.stopLoad();
+      }
+      statusMsg.textContent = '⏸ متوقف مؤقتاً (لا يتم استهلاك بيانات)';
+      statusMsg.style.color = '#facc15';
+    });
+
+    video.addEventListener('play', () => {
+      if (!currentPlayingUrl || isResuming) return;
+      isPausedByUser = false;
+      isResuming = true;
+      statusMsg.textContent = '● البث يعمل';
+      statusMsg.style.color = '#10b981';
+
+      if (hls) {
+        hls.startLoad(-1);
+        if (typeof hls.liveSyncPosition === 'number' && !Number.isNaN(hls.liveSyncPosition)) {
+          video.currentTime = hls.liveSyncPosition;
+        }
+      }
+
+      const playPromise = video.play();
+      if (playPromise && typeof playPromise.catch === 'function') {
+        playPromise.catch(() => {
+          video.addEventListener('canplay', () => {
+            video.play().catch(() => {});
+          }, { once: true });
         });
       }
-      reports = reports.filter(x => x.id !== reportId);
-      renderAdmin();
-    }
 
-    function dismissReport(reportId) {
-      reports = reports.filter(x => x.id !== reportId);
-      renderAdmin();
-    }
-
-    function adminDeleteAd(adId) {
-      const idx = ads.findIndex(a => a.id === adId);
-      if (idx === -1) return;
-      const [removed] = ads.splice(idx, 1);
-      trashItems.unshift({ id: Date.now(), type: "ad", data: removed, deletedAt: `الآن • بواسطة المشرف: ${staffLabel()}` });
-      renderAdmin();
-    }
-
-    function adminDeleteComment(adId, commentId) {
-      const ad = ads.find(a => a.id === adId);
-      if (!ad) return;
-      const idx = ad.comments.findIndex(c => c.id === commentId);
-      if (idx === -1) return;
-      const [removed] = ad.comments.splice(idx, 1);
-      trashItems.unshift({ id: Date.now(), type: "comment", data: removed, adId, deletedAt: `الآن • بواسطة المشرف: ${staffLabel()}` });
-      renderAdmin();
-    }
-
-    function adminArchiveAd(adId) {
-      const idx = ads.findIndex(a => a.id === adId);
-      if (idx === -1) return;
-      const [removed] = ads.splice(idx, 1);
-      archiveItems.unshift({
-        id: Date.now(),
-        type: "ad",
-        offender: removed.owner,
-        content: `منشور: ${removed.title} — ${removed.desc} • بواسطة المشرف: ${staffLabel()}`,
-        img: removed.img,
-        archivedAt: "الآن"
-      });
-      renderAdmin();
-    }
-
-    function adminArchiveComment(adId, commentId) {
-      const ad = ads.find(a => a.id === adId);
-      if (!ad) return;
-      const idx = ad.comments.findIndex(c => c.id === commentId);
-      if (idx === -1) return;
-      const [removed] = ad.comments.splice(idx, 1);
-      archiveItems.unshift({
-        id: Date.now(),
-        type: "comment",
-        offender: removed.author,
-        content: `تعليق على "${ad.title}": ${removed.text} • بواسطة المشرف: ${staffLabel()}`,
-        img: "",
-        archivedAt: "الآن"
-      });
-      renderAdmin();
-    }
-
-    function restoreTrashItem(trashId) {
-      const idx = trashItems.findIndex(t => t.id === trashId);
-      if (idx === -1) return;
-      const [item] = trashItems.splice(idx, 1);
-      if (item.type === "ad") ads.unshift(item.data);
-      else {
-        const ad = ads.find(a => a.id === item.adId);
-        if (ad) ad.comments.push(item.data);
-      }
-      renderAdmin();
-    }
-
-    function purgeTrashItem(trashId) {
-      if (!currentStaff || !currentStaff.isMaster) {
-        alert("الحذف النهائي متاح للرمز الأساسي فقط.");
-        return;
-      }
-      trashItems = trashItems.filter(t => t.id !== trashId);
-      renderAdmin();
-    }
-
-    function openModal(id) { document.getElementById(id).classList.add("open"); }
-    function closeModal(id) { document.getElementById(id).classList.remove("open"); }
-
-    syncUserSwitcher();
+      setTimeout(() => {
+        isResuming = false;
+      }, 250);
+    });
   </script>
 </body>
 </html>
