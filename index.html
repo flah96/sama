@@ -478,7 +478,7 @@
     <section class="hero" id="hero">
       <div class="rings"><span></span><span></span><span></span><span></span></div>
       <div class="hero-tag"><span class="dot"></span> بث مباشر على مدار الساعة</div>
-      <h1>كل القنوات العربية والعالمية<br><em>في مكان واحد</em></h1>
+      <h1>كل القنوات العربية<br><em>في مكان واحد</em></h1>
       <p>اختر قناتك وشاهد فوراً. أخبار، رياضة، أفلام، أطفال وأكثر.</p>
       <div class="stats">
         <div class="stat"><b id="stat-channels">0</b><span>قناة</span></div>
@@ -639,18 +639,6 @@
       'Comedy': { label: 'كوميديا', icon: 'kids' },
       'Cooking': { label: 'طبخ', icon: 'spark' },
       'Travel': { label: 'سفر وسياحة', icon: 'doc' },
-      'Animation': { label: 'رسوم متحركة', icon: 'kids' },
-      'Auto': { label: 'سيارات', icon: 'signal' },
-      'Classic': { label: 'كلاسيكية', icon: 'movies' },
-      'Family': { label: 'عائلية', icon: 'kids' },
-      'Interactive': { label: 'تفاعلية', icon: 'spark' },
-      'Legislative': { label: 'برلمانية', icon: 'news' },
-      'Outdoor': { label: 'طبيعة ومغامرات', icon: 'doc' },
-      'Public': { label: 'حكومية', icon: 'tv' },
-      'Relax': { label: 'استرخاء', icon: 'spark' },
-      'Science': { label: 'علمية', icon: 'doc' },
-      'Shop': { label: 'تسوق', icon: 'signal' },
-      'Weather': { label: 'طقس', icon: 'signal' },
       'Undefined': { label: 'منوعة', icon: 'signal' }
     };
 
@@ -663,9 +651,6 @@
       'EG': { name: 'مصر', priority: 2 }, 'OM': { name: 'عُمان', priority: 2 }, 'PS': { name: 'فلسطين', priority: 2 },
       'QA': { name: 'قطر', priority: 2 }, 'SA': { name: 'السعودية', priority: 2 }, 'SO': { name: 'الصومال', priority: 2 },
       'SY': { name: 'سوريا', priority: 2 }, 'TN': { name: 'تونس', priority: 2 }, 'YE': { name: 'اليمن', priority: 2 },
-      'GB': { name: 'بريطانيا', priority: 3 }, 'US': { name: 'أمريكا', priority: 3 }, 'FR': { name: 'فرنسا', priority: 3 },
-      'DE': { name: 'ألمانيا', priority: 3 }, 'TR': { name: 'تركيا', priority: 3 }, 'RU': { name: 'روسيا', priority: 3 },
-      'CN': { name: 'الصين', priority: 3 }, 'IR': { name: 'إيران', priority: 3 },
       'INT': { name: 'دولية / عامة', priority: 4 }
     };
 
@@ -684,30 +669,28 @@
       toastTimer = setTimeout(() => t.classList.remove('show'), 2400);
     }
 
-    /* ===== تحميل القنوات (القائمة العربية + القائمة الكاملة) ===== */
-    const playlistSources = [
-      { url: 'https://iptv-org.github.io/iptv/languages/ara.m3u', arabic: true },
-      { url: 'https://iptv-org.github.io/iptv/index.m3u', arabic: false }
-    ];
+    /* ===== تحميل القنوات العربية فقط ===== */
+    const playlistUrl = 'https://iptv-org.github.io/iptv/languages/ara.m3u';
+    const ARAB_COUNTRIES = new Set([
+      'SD', 'AE', 'BH', 'DZ', 'DJ', 'IQ', 'JO', 'KM', 'KW', 'LB', 'LY',
+      'MA', 'MR', 'EG', 'OM', 'PS', 'QA', 'SA', 'SO', 'SY', 'TN', 'YE'
+    ]);
     const seenUrls = new Set();
     const foundCountries = new Set();
-    let regionNames = null;
-    try { regionNames = new Intl.DisplayNames(['ar'], { type: 'region' }); } catch (_) {}
 
     function countryName(code) {
-      if (countriesDictionary[code]) return countriesDictionary[code].name;
-      try { return (regionNames && regionNames.of(code)) || code; } catch (_) { return code; }
+      return countriesDictionary[code] ? countriesDictionary[code].name : code;
     }
     function countryPriority(code) {
       return countriesDictionary[code] ? countriesDictionary[code].priority : 3;
     }
 
-    function parseM3U(text, isArabic) {
+    function parseM3U(text) {
       const lines = text.split('\n').map(l => l.trim()).filter(Boolean);
       for (let i = 0; i < lines.length; i++) {
         if (!lines[i].startsWith('#EXTINF')) continue;
         const info = lines[i];
-        const name = info.split(',').slice(1).join(',').trim() || 'قناة بدون اسم';
+        const name = info.split(',').slice(1).join(',').trim() || 'قناة عربية';
 
         let streamUrl = '';
         for (let j = i + 1; j < lines.length; j++) {
@@ -715,26 +698,25 @@
         }
         if (!streamUrl.startsWith('https://') || seenUrls.has(streamUrl)) continue;
 
-        const groupMatch = info.match(/group-title="([^"]*)"/i);
-        let cats = (groupMatch && groupMatch[1])
-          ? groupMatch[1].split(';').map(g => g.trim()).filter(Boolean).map(g => g.charAt(0).toUpperCase() + g.slice(1))
-          : [];
-        if (cats.some(c => c.toLowerCase() === 'xxx')) continue;
-        if (!cats.length) cats = ['Undefined'];
-
-        const logoMatch = info.match(/tvg-logo="([^"]*)"/i);
-        const logo = (logoMatch && logoMatch[1]) ? logoMatch[1] : fallbackLogo;
-
         const idMatch = info.match(/tvg-id="([^"]*)"/i);
         const tvgId = idMatch ? idMatch[1] : '';
         let countryCode = 'INT';
         if (tvgId.includes('.')) {
-          let extracted = tvgId.split('.').pop().split('@')[0].toUpperCase();
-          if (extracted === 'UK') extracted = 'GB';
-          if (/^[A-Z]{2}$/.test(extracted) && (countriesDictionary[extracted] || countryName(extracted) !== extracted)) {
+          const extracted = tvgId.split('.').pop().split('@')[0].toUpperCase();
+          if (/^[A-Z]{2}$/.test(extracted)) {
+            if (!ARAB_COUNTRIES.has(extracted)) continue;
             countryCode = extracted;
           }
         }
+
+        const groupMatch = info.match(/group-title="([^"]*)"/i);
+        let cats = (groupMatch && groupMatch[1])
+          ? groupMatch[1].split(';').map(g => g.trim()).filter(Boolean).map(g => g.charAt(0).toUpperCase() + g.slice(1))
+          : [];
+        if (!cats.length) cats = ['Undefined'];
+
+        const logoMatch = info.match(/tvg-logo="([^"]*)"/i);
+        const logo = (logoMatch && logoMatch[1]) ? logoMatch[1] : fallbackLogo;
 
         seenUrls.add(streamUrl);
         allChannels.push({ name, url: streamUrl, logo, cats, countryCode, norm: normalize(name) });
@@ -743,40 +725,24 @@
       }
     }
 
-    function refreshAfterLoad(initial) {
-      totalCounter.textContent = `${allChannels.length} قناة مباشرة`;
-      $('stat-channels').textContent = allChannels.length;
-      $('stat-countries').textContent = foundCountries.size;
-      $('stat-cats').textContent = foundCategoriesSet.size;
-      const prevCountry = countryFilter.value;
-      buildCategoryButtons(foundCategoriesSet);
-      buildCountryDropdown(foundCountries);
-      if (Array.from(countryFilter.options).some(o => o.value === prevCountry)) countryFilter.value = prevCountry;
-      updateHomeButtonVisibility();
-      renderChannels(initial);
-    }
-
-    (async () => {
-      const jobs = playlistSources.map(src =>
-        fetch(src.url)
-          .then(res => { if (!res.ok) throw new Error('فشل جلب القائمة'); return res.text(); })
-          .catch(err => { console.error(err); return null; })
-      );
-
-      let loadedAny = false;
-      for (let k = 0; k < jobs.length; k++) {
-        const text = await jobs[k];
-        if (!text) continue;
-        parseM3U(text, playlistSources[k].arabic);
-        refreshAfterLoad(!loadedAny);
-        loadedAny = true;
-      }
-
-      if (!loadedAny) {
+    fetch(playlistUrl)
+      .then(res => { if (!res.ok) throw new Error('فشل جلب القائمة'); return res.text(); })
+      .then(text => {
+        parseM3U(text);
+        totalCounter.textContent = `${allChannels.length} قناة مباشرة`;
+        $('stat-channels').textContent = allChannels.length;
+        $('stat-countries').textContent = foundCountries.size;
+        $('stat-cats').textContent = foundCategoriesSet.size;
+        buildCategoryButtons(foundCategoriesSet);
+        buildCountryDropdown(foundCountries);
+        updateHomeButtonVisibility();
+        renderChannels();
+      })
+      .catch(err => {
         grid.innerHTML = `<div class="empty-state">${ico('alert')}<div>تعذر تحميل قائمة القنوات. تأكد من اتصالك بالإنترنت وأعد المحاولة.</div></div>`;
         totalCounter.textContent = 'غير متصل';
-      }
-    })();
+        console.error(err);
+      });
 
     function getCategoryMeta(catKey) {
       return categoryDictionary[catKey] || { label: catKey, icon: 'signal' };
@@ -871,7 +837,7 @@
       sorted.forEach(code => {
         const opt = document.createElement('option');
         opt.value = code;
-        opt.textContent = code === 'INT' ? countriesDictionary.INT.name : countryName(code);
+        opt.textContent = countryName(code);
         countryFilter.appendChild(opt);
       });
     }
