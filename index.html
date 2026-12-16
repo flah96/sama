@@ -2,648 +2,578 @@
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#05070f">
   <title>Aljamry TV - البث المباشر</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Outfit:wght@600;800;900&display=swap" rel="stylesheet">
   <script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
   <style>
     :root {
-      --bg-main: #070b14;
-      --bg-card: #10182a;
-      --bg-hover: #192540;
-      --accent: #38bdf8;
-      --accent-secondary: #818cf8;
-      --accent-glow: rgba(56, 189, 248, 0.35);
-      --text-main: #f8fafc;
-      --text-muted: #94a3b8;
-      --border: rgba(148, 163, 184, 0.14);
-      --danger: #ef4444;
-      --success: #10b981;
-      --font-ui: 'Cairo', system-ui, -apple-system, sans-serif;
+      --bg: #05070f;
+      --surface: rgba(255, 255, 255, 0.045);
+      --surface-2: rgba(255, 255, 255, 0.08);
+      --line: rgba(255, 255, 255, 0.09);
+      --line-2: rgba(255, 255, 255, 0.16);
+      --text: #f5f7ff;
+      --muted: #8b95b3;
+      --cyan: #22d3ee;
+      --violet: #8b5cf6;
+      --pink: #f472b6;
+      --grad: linear-gradient(135deg, #22d3ee 0%, #8b5cf6 55%, #f472b6 100%);
+      --glow: rgba(139, 92, 246, 0.35);
+      --ok: #34d399;
+      --warn: #fbbf24;
+      --bad: #fb7185;
+      --radius: 18px;
+      --ui: 'Cairo', system-ui, -apple-system, sans-serif;
+      --latin: 'Outfit', 'Cairo', sans-serif;
     }
 
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      font-family: var(--font-ui);
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: var(--ui);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      min-height: 100vh;
+      overflow-x: hidden;
       font-variant-numeric: lining-nums tabular-nums;
     }
 
-    body {
-      font-family: var(--font-ui);
-      background:
-        radial-gradient(circle at 15% 0%, rgba(56, 189, 248, 0.12), transparent 40%),
-        radial-gradient(circle at 85% 10%, rgba(129, 140, 248, 0.12), transparent 40%),
-        var(--bg-main);
-      color: var(--text-main);
-      line-height: 1.5;
-      min-height: 100vh;
-      padding-bottom: 45px;
+    /* ===== خلفية الشفق المتحركة ===== */
+    .aurora {
+      position: fixed; inset: 0; z-index: -2; overflow: hidden; pointer-events: none;
+    }
+    .aurora i {
+      position: absolute; border-radius: 50%; filter: blur(90px); opacity: .5;
+      animation: drift 26s ease-in-out infinite alternate;
+    }
+    .aurora i:nth-child(1) { width: 52vmax; height: 52vmax; background: #0ea5e9; top: -22vmax; right: -12vmax; opacity: .32; }
+    .aurora i:nth-child(2) { width: 46vmax; height: 46vmax; background: #7c3aed; top: 18vh; left: -18vmax; opacity: .34; animation-duration: 32s; }
+    .aurora i:nth-child(3) { width: 38vmax; height: 38vmax; background: #db2777; bottom: -20vmax; right: 10vw; opacity: .2; animation-duration: 38s; }
+    @keyframes drift {
+      from { transform: translate3d(0, 0, 0) scale(1); }
+      to   { transform: translate3d(6vmax, 4vmax, 0) scale(1.15); }
+    }
+    .grid-dots {
+      position: fixed; inset: 0; z-index: -1; pointer-events: none;
+      background-image: radial-gradient(rgba(255,255,255,.09) 1px, transparent 1px);
+      background-size: 26px 26px;
+      -webkit-mask-image: radial-gradient(ellipse at 50% 0%, #000 0%, transparent 70%);
+              mask-image: radial-gradient(ellipse at 50% 0%, #000 0%, transparent 70%);
     }
 
-    .svg-icon {
-      width: 14px;
-      height: 14px;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
-    }
+    .ico { width: 1em; height: 1em; display: inline-block; flex-shrink: 0; }
+    .ico svg { width: 100%; height: 100%; display: block; }
 
-    .svg-icon svg {
-      width: 100%;
-      height: 100%;
-      display: block;
-    }
-
-    /* الهيدر واسم الموقع البارز */
+    /* ===== الهيدر ===== */
     header {
-      background: rgba(11, 16, 29, 0.88);
-      backdrop-filter: blur(12px);
-      border-bottom: 1px solid var(--border);
-      padding: 13px 18px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-      position: sticky;
-      top: 0;
-      z-index: 100;
+      position: sticky; top: 0; z-index: 100;
+      background: rgba(5, 7, 15, .66);
+      -webkit-backdrop-filter: blur(18px) saturate(1.4);
+              backdrop-filter: blur(18px) saturate(1.4);
+      border-bottom: 1px solid var(--line);
+    }
+    .header-in {
+      max-width: 1400px; margin: 0 auto;
+      padding: 12px 20px;
+      display: flex; align-items: center; gap: 16px;
     }
 
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      font-size: clamp(1.5rem, 4vw, 2.2rem);
-      font-weight: 900;
-      letter-spacing: 0.3px;
-      background: linear-gradient(90deg, #ffffff 0%, #38bdf8 55%, #818cf8 100%);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      filter: drop-shadow(0 0 16px rgba(56, 189, 248, 0.25));
+    .brand { display: flex; align-items: center; gap: 11px; text-decoration: none; color: inherit; flex-shrink: 0; cursor: pointer; }
+    .brand-mark {
+      width: 40px; height: 40px; border-radius: 13px; background: var(--grad);
+      display: grid; place-items: center; position: relative;
+      box-shadow: 0 8px 26px var(--glow);
+    }
+    .brand-mark svg { width: 22px; height: 22px; color: #fff; }
+    .brand-mark::after {
+      content: ""; position: absolute; inset: -4px; border-radius: 16px;
+      border: 1.5px solid rgba(139, 92, 246, .55); animation: ring 2.6s ease-out infinite;
+    }
+    @keyframes ring { from { transform: scale(.9); opacity: 1; } to { transform: scale(1.35); opacity: 0; } }
+    .brand-text { font-family: var(--latin); font-weight: 900; font-size: 1.55rem; letter-spacing: -.3px; line-height: 1; direction: ltr; }
+    .brand-text b {
+      background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent; font-weight: 900;
     }
 
-    .brand .tv-tag {
-      -webkit-text-fill-color: #070b14;
-      background: linear-gradient(135deg, #38bdf8, #818cf8);
-      font-size: 0.82rem;
-      font-weight: 800;
-      padding: 2px 9px;
-      border-radius: 8px;
-      box-shadow: 0 4px 15px rgba(56, 189, 248, 0.35);
+    .search {
+      flex: 1; max-width: 520px; margin-inline: auto;
+      position: relative; display: flex; align-items: center;
     }
+    .search .ico { position: absolute; inset-inline-start: 14px; color: var(--muted); font-size: 17px; pointer-events: none; }
+    .search input {
+      width: 100%; font-family: var(--ui); font-size: .92rem; font-weight: 600; color: var(--text);
+      background: var(--surface); border: 1px solid var(--line); border-radius: 14px;
+      padding: 10px 42px 10px 46px; outline: none; transition: .2s;
+    }
+    .search input::placeholder { color: var(--muted); font-weight: 600; }
+    .search input:focus { border-color: rgba(139,92,246,.7); background: var(--surface-2); box-shadow: 0 0 0 4px rgba(139,92,246,.16); }
+    .search kbd {
+      position: absolute; inset-inline-end: 12px; font-family: var(--latin); font-size: .72rem; color: var(--muted);
+      border: 1px solid var(--line-2); border-radius: 6px; padding: 0 7px; line-height: 20px; pointer-events: none;
+    }
+    .search input:focus ~ kbd, .search input:not(:placeholder-shown) ~ kbd { display: none; }
+    .search .clear {
+      position: absolute; inset-inline-end: 8px; width: 28px; height: 28px; border: 0; border-radius: 9px; cursor: pointer;
+      background: var(--surface-2); color: var(--text); display: none; place-items: center; font-size: 12px;
+    }
+    .search input:not(:placeholder-shown) ~ .clear { display: grid; }
 
     .live-badge {
-      display: flex;
-      align-items: center;
-      gap: 7px;
-      font-size: 0.82rem;
-      font-weight: 700;
-      color: var(--text-main);
-      background: rgba(16, 24, 42, 0.92);
-      padding: 6px 13px;
-      border-radius: 999px;
-      border: 1px solid rgba(56, 189, 248, 0.25);
-      white-space: nowrap;
+      display: flex; align-items: center; gap: 8px; flex-shrink: 0;
+      font-size: .8rem; font-weight: 800; padding: 8px 14px; border-radius: 999px;
+      background: rgba(52, 211, 153, .1); border: 1px solid rgba(52, 211, 153, .3); color: #a7f3d0; white-space: nowrap;
     }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--ok); box-shadow: 0 0 10px var(--ok); animation: pulse 1.6s infinite; flex-shrink: 0; display: inline-block; }
+    @keyframes pulse { 0%,100% { opacity: 1; transform: scale(1); } 50% { opacity: .35; transform: scale(.8); } }
 
-    .dot {
-      width: 8px;
-      height: 8px;
-      background: var(--success);
-      border-radius: 50%;
-      box-shadow: 0 0 8px var(--success);
-      animation: pulse 1.5s infinite;
+    .container { max-width: 1400px; margin: 0 auto; padding: 22px 20px 70px; }
+
+    /* ===== الواجهة الترحيبية ===== */
+    .hero {
+      position: relative; overflow: hidden; text-align: center;
+      border: 1px solid var(--line); border-radius: 28px;
+      padding: clamp(34px, 6vw, 72px) 20px;
+      margin-bottom: 26px;
+      background:
+        radial-gradient(circle at 50% 120%, rgba(139,92,246,.28), transparent 60%),
+        linear-gradient(180deg, rgba(255,255,255,.05), rgba(255,255,255,.015));
     }
-
-    @keyframes pulse {
-      0%, 100% { opacity: 1; transform: scale(1); }
-      50% { opacity: 0.35; transform: scale(0.85); }
+    .hero.hidden { display: none; }
+    .rings { position: absolute; left: 50%; top: 50%; width: 0; height: 0; pointer-events: none; }
+    .rings span {
+      position: absolute; border-radius: 50%; border: 1px solid rgba(139,92,246,.3);
+      width: 160px; height: 160px; margin: -80px 0 0 -80px; animation: expand 7s linear infinite;
     }
-
-    .container {
-      max-width: 1360px;
-      margin: 0 auto;
-      padding: 16px 14px;
+    .rings span:nth-child(2) { animation-delay: 1.75s; }
+    .rings span:nth-child(3) { animation-delay: 3.5s; }
+    .rings span:nth-child(4) { animation-delay: 5.25s; }
+    @keyframes expand { from { transform: scale(.4); opacity: .9; } to { transform: scale(6.5); opacity: 0; } }
+    .hero > *:not(.rings) { position: relative; }
+    .hero-tag {
+      display: inline-flex; align-items: center; gap: 8px; padding: 6px 15px; border-radius: 999px;
+      font-size: .78rem; font-weight: 800; color: #ddd6fe; background: rgba(139,92,246,.16); border: 1px solid rgba(139,92,246,.4);
+      margin-bottom: 18px;
     }
+    .hero h1 { font-size: clamp(1.9rem, 5.4vw, 3.7rem); font-weight: 900; line-height: 1.22; letter-spacing: -.5px; margin-bottom: 14px; }
+    .hero h1 em {
+      font-style: normal; background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent;
+    }
+    .hero p { color: var(--muted); font-size: clamp(.92rem, 2vw, 1.08rem); font-weight: 600; max-width: 560px; margin: 0 auto 26px; }
+    .stats { display: flex; justify-content: center; gap: 12px; flex-wrap: wrap; }
+    .stat {
+      min-width: 112px; padding: 12px 20px; border-radius: 16px; background: var(--surface); border: 1px solid var(--line);
+      -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+    }
+    .stat b { display: block; font-family: var(--latin); font-size: 1.7rem; font-weight: 800; line-height: 1.1; }
+    .stat span { font-size: .78rem; font-weight: 700; color: var(--muted); }
 
-    /* مشغل الفيديو - مخفي لحين اختيار قناة */
+    /* ===== المشغل ===== */
     .player-wrapper {
-      display: none;
-      background: #000;
-      border-radius: 16px;
-      overflow: hidden;
-      border: 1px solid rgba(56, 189, 248, 0.35);
-      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.65), 0 0 25px rgba(56, 189, 248, 0.12);
-      margin: 0 auto 20px;
-      max-width: 960px;
+      display: none; position: relative; max-width: 1000px; margin: 0 auto 26px;
+      border-radius: 22px; overflow: hidden; background: #000;
+      box-shadow: 0 30px 80px rgba(0,0,0,.7), 0 0 70px rgba(139,92,246,.22);
     }
-
-    .player-wrapper.active {
-      display: flex;
-      flex-direction: column;
+    .player-wrapper::before {
+      content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 1.5px; z-index: 3; pointer-events: none;
+      background: var(--grad);
+      -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+      -webkit-mask-composite: xor; mask-composite: exclude; opacity: .8;
     }
+    .player-wrapper.active { display: flex; flex-direction: column; animation: rise .45s cubic-bezier(.2,.8,.2,1); }
+    @keyframes rise { from { opacity: 0; transform: translateY(16px) scale(.985); } to { opacity: 1; transform: none; } }
 
     .player-wrapper:fullscreen,
     .player-wrapper:-webkit-full-screen,
     .player-wrapper.pseudo-fullscreen {
-      position: fixed;
-      inset: 0;
-      z-index: 9999;
-      max-width: 100vw;
-      width: 100vw;
-      height: 100vh;
-      border-radius: 0;
-      border: none;
-      margin: 0;
-      background: #000;
+      position: fixed; inset: 0; z-index: 9999; max-width: none; width: 100vw; height: 100vh; height: 100dvh;
+      border-radius: 0; margin: 0; background: #000; box-shadow: none;
     }
-
+    .player-wrapper:fullscreen::before, .player-wrapper.pseudo-fullscreen::before { display: none; }
     .player-wrapper:fullscreen video,
     .player-wrapper:-webkit-full-screen video,
-    .player-wrapper.pseudo-fullscreen video {
-      flex: 1;
-      max-height: none;
-      width: 100%;
-      height: 100%;
-      object-fit: contain;
-    }
+    .player-wrapper.pseudo-fullscreen video { flex: 1; max-height: none; height: 100%; object-fit: contain; aspect-ratio: auto; }
 
-    video {
-      width: 100%;
-      aspect-ratio: 16 / 9;
-      max-height: 58vh;
-      display: block;
-      background: #050811;
-    }
+    video { width: 100%; aspect-ratio: 16 / 9; max-height: 62vh; display: block; background: #02030a; }
 
+    .video-stage { position: relative; display: flex; flex-direction: column; flex: 1; min-height: 0; }
     .now-playing-bar {
-      background: linear-gradient(90deg, #10182a, #152038);
-      padding: 11px 15px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 10px;
-      border-top: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;
+      padding: 13px 16px; background: linear-gradient(180deg, rgba(18,22,40,.96), rgba(10,13,26,.98));
     }
-
-    .player-info {
-      display: flex;
-      flex-direction: column;
-      gap: 2px;
-      min-width: 160px;
-      flex: 1;
+    .np-left { display: flex; align-items: center; gap: 12px; min-width: 0; flex: 1; }
+    .np-logo {
+      width: 46px; height: 46px; border-radius: 13px; background: #fff1; border: 1px solid var(--line);
+      padding: 5px; flex-shrink: 0; display: grid; place-items: center;
     }
+    .np-logo img { max-width: 100%; max-height: 100%; object-fit: contain; }
+    .player-info { min-width: 0; }
+    .now-playing-title { font-weight: 800; font-size: 1.02rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .status-text { font-size: .8rem; font-weight: 700; color: var(--muted); display: flex; align-items: center; gap: 6px; }
 
-    .now-playing-title {
-      font-weight: 800;
-      font-size: 0.94rem;
-      color: #fff;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      display: flex;
-      align-items: center;
-      gap: 6px;
+    .player-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+    .btn {
+      height: 38px; min-width: 38px; padding: 0 11px; border-radius: 12px; cursor: pointer;
+      font-family: var(--ui); font-weight: 800; font-size: .82rem;
+      color: var(--text); background: var(--surface-2); border: 1px solid var(--line-2);
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px; transition: .18s;
     }
+    .btn .ico { font-size: 17px; }
+    .btn:hover { background: rgba(255,255,255,.16); transform: translateY(-1px); }
+    .btn.fav.active { color: #fde047; background: rgba(250,204,21,.15); border-color: rgba(250,204,21,.5); }
+    .btn.fav.active svg { fill: currentColor; }
+    .btn.danger:hover { background: var(--bad); border-color: var(--bad); color: #fff; }
+    .btn.retry { display: none; color: #04121a; background: var(--cyan); border-color: var(--cyan); }
+    .btn.retry.on { display: inline-flex; }
 
-    .status-text {
-      font-size: 0.8rem;
-      font-weight: 600;
-      color: var(--text-muted);
-      display: flex;
-      align-items: center;
-      gap: 5px;
+    /* ===== المشغل المخصص ===== */
+    video::-webkit-media-controls { display: none !important; }
+    .vc {
+      position: absolute; inset: 0; z-index: 4; display: flex; flex-direction: column; justify-content: space-between;
+      opacity: 0; transition: opacity .3s; cursor: pointer; user-select: none; -webkit-user-select: none;
+      background: linear-gradient(180deg, rgba(2,3,10,.72) 0, transparent 28%, transparent 56%, rgba(2,3,10,.9) 100%);
     }
-
-    .player-actions {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-shrink: 0;
+    .vc.show, .vc.paused { opacity: 1; }
+    .vc-top { display: flex; align-items: center; gap: 10px; padding: 14px 18px; font-weight: 800; font-size: .98rem; text-shadow: 0 2px 10px rgba(0,0,0,.6); }
+    .vc-top::before { content: ""; width: 4px; height: 20px; border-radius: 4px; background: var(--grad); }
+    .vc-center {
+      position: absolute; top: 50%; left: 50%; width: 76px; height: 76px; border-radius: 50%; border: 0; color: #fff; font-size: 32px;
+      display: grid; place-items: center; background: var(--grad); box-shadow: 0 14px 44px var(--glow), 0 0 0 8px rgba(255,255,255,.08);
+      transform: translate(-50%, -50%) scale(.7); opacity: 0; pointer-events: none; transition: .25s cubic-bezier(.2,.8,.2,1);
     }
-
-    .player-fav-btn {
-      background: rgba(15, 23, 42, 0.85);
-      border: 1px solid rgba(148, 163, 184, 0.25);
-      color: #94a3b8;
-      width: 34px;
-      height: 34px;
-      border-radius: 10px;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      transition: all 0.2s;
+    .vc.paused .vc-center { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+    .vc.loading .vc-center { opacity: 0; }
+    .vc-loader { position: absolute; top: 50%; left: 50%; width: 62px; height: 62px; margin: -31px 0 0 -31px; display: none; pointer-events: none; z-index: 5; }
+    .vc-loader.on { display: block; }
+    .vc-loader .ring {
+      width: 100%; height: 100%; border-radius: 50%;
+      background: conic-gradient(from 0deg, transparent 0 22%, var(--cyan), var(--violet), var(--pink));
+      -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 5px), #000 calc(100% - 4px));
+              mask: radial-gradient(farthest-side, transparent calc(100% - 5px), #000 calc(100% - 4px));
+      animation: spin .85s linear infinite; filter: drop-shadow(0 0 12px rgba(139,92,246,.6));
     }
-
-    .player-fav-btn svg {
-      width: 15px;
-      height: 15px;
-      fill: currentColor;
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .vc-bar { display: flex; align-items: center; gap: 6px; padding: 10px 12px 12px; cursor: default; }
+    .vc-btn {
+      width: 40px; height: 40px; border: 0; border-radius: 12px; background: transparent; color: #fff; font-size: 22px;
+      display: grid; place-items: center; cursor: pointer; transition: .15s; flex-shrink: 0;
     }
-
-    .player-fav-btn:hover {
-      color: #fde047;
-      border-color: rgba(250, 204, 21, 0.45);
+    .vc-btn:hover { background: rgba(255,255,255,.17); }
+    .vc-btn.txt {
+      width: auto; height: 34px; padding: 0 13px; font-family: var(--ui); font-weight: 800; font-size: .8rem;
+      background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.2); border-radius: 10px;
     }
-
-    .player-fav-btn.active {
-      color: #facc15;
-      background: rgba(250, 204, 21, 0.16);
-      border-color: rgba(250, 204, 21, 0.5);
+    .vc-spacer { flex: 1; }
+    .vc-vol { display: flex; align-items: center; }
+    .vc-vol input[type=range] {
+      -webkit-appearance: none; appearance: none; width: 0; opacity: 0; height: 5px; border-radius: 5px; outline: none; cursor: pointer; margin: 0;
+      background: linear-gradient(to left, var(--cyan) 0, var(--violet) var(--v, 100%), rgba(255,255,255,.28) var(--v, 100%));
+      transition: width .25s, opacity .25s, margin .25s;
     }
-
-    .quality-select {
-      background: var(--bg-main);
-      color: var(--text-main);
-      border: 1px solid rgba(56, 189, 248, 0.3);
-      padding: 6px 10px;
-      border-radius: 10px;
-      font-size: 0.82rem;
-      font-weight: 700;
-      outline: none;
-      cursor: pointer;
+    .vc-vol:hover input[type=range], .vc-vol input[type=range]:focus { width: 84px; opacity: 1; margin-inline: 4px 10px; }
+    .vc-vol input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 14px; height: 14px; border-radius: 50%; background: #fff; box-shadow: 0 0 10px rgba(139,92,246,.9); }
+    .vc-vol input[type=range]::-moz-range-thumb { width: 14px; height: 14px; border: 0; border-radius: 50%; background: #fff; }
+    @media (hover: none) { .vc-vol input[type=range] { display: none; } }
+    .vc-live {
+      display: inline-flex; align-items: center; gap: 7px; height: 34px; padding: 0 12px; border-radius: 10px; cursor: pointer;
+      font-family: var(--ui); font-weight: 800; font-size: .78rem; color: #fecdd3; background: rgba(251,113,133,.16); border: 1px solid rgba(251,113,133,.5);
     }
-
-    .ctrl-btn {
-      background: rgba(56, 189, 248, 0.12);
-      color: var(--accent);
-      border: 1px solid rgba(56, 189, 248, 0.35);
-      height: 34px;
-      padding: 0 10px;
-      border-radius: 10px;
-      font-size: 0.9rem;
-      font-weight: 700;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      transition: all 0.2s;
+    .vc-live .dot { background: var(--bad); box-shadow: 0 0 8px var(--bad); }
+    .vc-live:hover { background: rgba(251,113,133,.3); }
+    .vc-quality { position: relative; display: none; }
+    .vc-quality.has { display: block; }
+    .vc-menu {
+      position: absolute; bottom: 44px; inset-inline-end: 0; min-width: 138px; display: none; flex-direction: column; padding: 6px; border-radius: 14px;
+      background: rgba(12,15,30,.96); border: 1px solid var(--line-2); box-shadow: 0 18px 40px rgba(0,0,0,.6);
+      -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
     }
-
-    .ctrl-btn:hover {
-      background: var(--accent);
-      color: #070b14;
+    .vc-menu.open { display: flex; }
+    .vc-menu button {
+      display: flex; justify-content: space-between; align-items: center; gap: 14px; padding: 9px 12px; border: 0; border-radius: 9px; cursor: pointer;
+      background: none; color: #fff; font-family: var(--ui); font-weight: 800; font-size: .82rem; text-align: start;
     }
+    .vc-menu button:hover { background: rgba(255,255,255,.1); }
+    .vc-menu button.sel { color: var(--cyan); }
+    .vc-menu button.sel::after { content: "✓"; }
+    .player-wrapper:fullscreen .now-playing-bar,
+    .player-wrapper:-webkit-full-screen .now-playing-bar,
+    .player-wrapper.pseudo-fullscreen .now-playing-bar { display: none; }
+    .player-wrapper:fullscreen .video-stage,
+    .player-wrapper.pseudo-fullscreen .video-stage { height: 100%; }
 
-    .close-player-btn {
-      background: rgba(239, 68, 68, 0.14);
-      color: #f87171;
-      border: 1px solid rgba(239, 68, 68, 0.4);
-      width: 34px;
-      height: 34px;
-      border-radius: 10px;
-      font-size: 1rem;
-      font-weight: 800;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      transition: all 0.2s;
-    }
-
-    .close-player-btn:hover {
-      background: var(--danger);
-      color: #fff;
-    }
-
-    /* شريط الفلترة الاحترافي للدول */
-    .controls-section {
-      display: flex;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 10px;
-      margin-bottom: 12px;
-    }
-
-    .select-wrap {
-      position: relative;
-      width: 100%;
-      max-width: 340px;
-      display: flex;
-      align-items: center;
-    }
-
-    .select-prefix-icon {
-      position: absolute;
-      right: 12px;
-      pointer-events: none;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-
+    /* ===== أدوات التصفية ===== */
+    .toolbar { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; flex-wrap: wrap; }
+    .select-wrap { position: relative; flex: 0 1 280px; min-width: 190px; }
+    .select-wrap .ico { position: absolute; inset-inline-start: 13px; top: 50%; transform: translateY(-50%); color: var(--cyan); font-size: 17px; pointer-events: none; }
     .select-wrap::after {
-      content: "";
-      position: absolute;
-      left: 14px;
-      width: 7px;
-      height: 7px;
-      border-right: 2px solid var(--accent);
-      border-bottom: 2px solid var(--accent);
-      transform: rotate(45deg) translateY(-2px);
-      pointer-events: none;
+      content: ""; position: absolute; inset-inline-end: 15px; top: 50%; width: 7px; height: 7px; pointer-events: none;
+      border-right: 2px solid var(--muted); border-bottom: 2px solid var(--muted); transform: translateY(-70%) rotate(45deg);
     }
-
     select.country-select {
-      appearance: none;
-      -webkit-appearance: none;
-      background: linear-gradient(135deg, rgba(16, 24, 42, 0.96), rgba(20, 31, 56, 0.96));
-      color: var(--text-main);
-      border: 1px solid rgba(148, 163, 184, 0.2);
-      padding: 9px 36px 9px 32px;
-      border-radius: 12px;
-      font-size: 0.88rem;
-      font-weight: 700;
-      outline: none;
-      width: 100%;
-      cursor: pointer;
-      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25);
-      transition: border-color 0.2s, box-shadow 0.2s;
+      appearance: none; -webkit-appearance: none; width: 100%; height: 44px;
+      font-family: var(--ui); font-weight: 800; font-size: .88rem; color: var(--text); cursor: pointer; outline: none;
+      background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 0 42px; transition: .2s;
     }
+    select.country-select:hover { border-color: var(--line-2); }
+    select.country-select:focus { border-color: rgba(34,211,238,.6); box-shadow: 0 0 0 4px rgba(34,211,238,.12); }
+    select.country-select option { background: #0d1224; color: #fff; }
 
-    select.country-select:hover {
-      border-color: rgba(56, 189, 248, 0.45);
+    .home-btn { display: none; height: 44px; padding: 0 16px; border-radius: 14px; font-size: .85rem; }
+    .home-btn.visible { display: inline-flex; }
+    .result-count { margin-inline-start: auto; font-size: .82rem; font-weight: 700; color: var(--muted); }
+    .result-count b { color: var(--text); font-family: var(--latin); }
+
+    .categories-wrap { position: relative; margin-bottom: 22px; }
+    .categories-wrap::before, .categories-wrap::after {
+      content: ""; position: absolute; top: 0; bottom: 6px; width: 32px; z-index: 2; pointer-events: none;
     }
-
-    select.country-select:focus {
-      border-color: var(--accent);
-      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.16);
-    }
-
-    select.country-select option {
-      background: #0d1526;
-      color: #f8fafc;
-      font-weight: 600;
-    }
-
-    /* حاوية التصنيفات وزر المنزل */
-    .categories-row {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      margin-bottom: 16px;
-    }
-
-    .home-btn {
-      display: none;
-      background: rgba(56, 189, 248, 0.14);
-      color: var(--accent);
-      border: 1px solid rgba(56, 189, 248, 0.4);
-      padding: 5px 9px;
-      border-radius: 9px;
-      font-size: 0.75rem;
-      font-weight: 800;
-      cursor: pointer;
-      white-space: nowrap;
-      flex-shrink: 0;
-      align-items: center;
-      justify-content: center;
-      gap: 4px;
-      transition: all 0.2s ease;
-    }
-
-    .home-btn.visible {
-      display: inline-flex;
-    }
-
-    .home-btn:hover {
-      background: var(--accent);
-      color: #070b14;
-    }
-
-    /* شريط التصنيفات العربية المصغر */
-    .categories-bar {
-      display: flex;
-      gap: 6px;
-      overflow-x: auto;
-      padding-bottom: 7px;
-      scrollbar-width: thin;
-      scrollbar-color: rgba(56, 189, 248, 0.35) transparent;
-      flex: 1;
-    }
-
-    .categories-bar::-webkit-scrollbar {
-      height: 4px;
-    }
-
-    .categories-bar::-webkit-scrollbar-thumb {
-      background: rgba(56, 189, 248, 0.35);
-      border-radius: 999px;
-    }
-
+    .categories-wrap::before { right: 0; background: linear-gradient(270deg, var(--bg), transparent); }
+    .categories-wrap::after { left: 0; background: linear-gradient(90deg, var(--bg), transparent); }
+    .categories-bar { display: flex; gap: 8px; overflow-x: auto; padding: 2px 14px 8px; scrollbar-width: none; }
+    .categories-bar::-webkit-scrollbar { display: none; }
     .cat-btn {
-      background: rgba(16, 24, 42, 0.92);
-      color: var(--text-muted);
-      border: 1px solid var(--border);
-      padding: 4px 9px;
-      border-radius: 9px;
-      font-size: 0.6rem;
-      font-weight: 700;
-      cursor: pointer;
-      white-space: nowrap;
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      transition: all 0.2s ease;
+      display: inline-flex; align-items: center; gap: 7px; white-space: nowrap; cursor: pointer; flex-shrink: 0;
+      font-family: var(--ui); font-weight: 800; font-size: .82rem; color: var(--muted);
+      background: var(--surface); border: 1px solid var(--line); border-radius: 999px; padding: 8px 14px 8px 12px; transition: .2s;
     }
+    .cat-btn .ico { font-size: 15px; }
+    .cat-btn .count-pill { font-family: var(--latin); font-size: .7rem; font-weight: 800; padding: 1px 8px; border-radius: 999px; background: rgba(255,255,255,.09); }
+    .cat-btn:hover { color: var(--text); border-color: var(--line-2); background: var(--surface-2); }
+    .cat-btn.active { color: #fff; border-color: transparent; background: var(--grad); box-shadow: 0 8px 24px var(--glow); }
+    .cat-btn.active .count-pill { background: rgba(255,255,255,.25); }
 
-    .cat-btn .count-pill {
-      background: rgba(148, 163, 184, 0.12);
-      color: inherit;
-      font-size: 0.54rem;
-      font-weight: 800;
-      padding: 1px 5px;
-      border-radius: 999px;
-    }
-
-    .cat-btn:hover {
-      background: var(--bg-hover);
-      color: #fff;
-      border-color: rgba(56, 189, 248, 0.4);
-      transform: translateY(-1px);
-    }
-
-    .cat-btn.active {
-      background: linear-gradient(135deg, #38bdf8, #6366f1);
-      color: #fff;
-      border-color: transparent;
-      box-shadow: 0 4px 14px var(--accent-glow);
-    }
-
-    .cat-btn.active .count-pill {
-      background: rgba(255, 255, 255, 0.22);
-      color: #fff;
-    }
-
-    /* شبكة القنوات المصغرة */
-    .channels-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(92px, 1fr));
-      gap: 9px;
-    }
-
-    @media (min-width: 640px) and (orientation: landscape) {
-      .channels-grid {
-        grid-template-columns: repeat(auto-fill, minmax(105px, 1fr));
-        gap: 10px;
-      }
-    }
-
-    @media (min-width: 900px) {
-      .channels-grid {
-        grid-template-columns: repeat(auto-fill, minmax(118px, 1fr));
-        gap: 12px;
-      }
-    }
+    /* ===== شبكة القنوات ===== */
+    .channels-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 14px; }
+    @media (max-width: 520px) { .channels-grid { grid-template-columns: repeat(3, 1fr); gap: 9px; } }
+    @media (max-width: 400px) { .channels-grid { grid-template-columns: repeat(2, 1fr); } }
 
     .channel-card {
-      background: linear-gradient(180deg, rgba(16, 24, 42, 0.95) 0%, rgba(12, 18, 33, 0.95) 100%);
-      border: 1px solid rgba(148, 163, 184, 0.13);
-      border-radius: 12px;
-      padding: 10px 7px 8px;
-      cursor: pointer;
-      transition: transform 0.18s ease, border-color 0.18s ease, background 0.18s ease, box-shadow 0.18s ease;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      text-align: center;
-      position: relative;
-      min-height: 96px;
+      position: relative; cursor: pointer; padding: 16px 10px 13px; border-radius: var(--radius);
+      display: flex; flex-direction: column; align-items: center; text-align: center; gap: 11px;
+      background: linear-gradient(180deg, rgba(255,255,255,.065), rgba(255,255,255,.025));
+      border: 1px solid var(--line); transition: transform .22s ease, border-color .22s, box-shadow .22s, background .22s;
+      animation: cardIn .45s both; animation-delay: calc(var(--d, 0) * 14ms);
+      outline: none;
     }
-
-    .channel-card:hover {
-      transform: translateY(-2px);
-      background: var(--bg-hover);
-      border-color: rgba(56, 189, 248, 0.5);
-      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.35);
+    @keyframes cardIn { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+    .channel-card::before {
+      content: ""; position: absolute; inset: 0; border-radius: inherit; opacity: 0; transition: opacity .25s;
+      background: radial-gradient(circle at 50% 0%, rgba(139,92,246,.28), transparent 70%); pointer-events: none;
     }
-
-    .channel-card.playing {
-      border-color: var(--accent);
-      background: linear-gradient(180deg, rgba(20, 45, 85, 0.95) 0%, rgba(13, 27, 54, 0.95) 100%);
-      box-shadow: 0 0 16px var(--accent-glow);
-    }
+    .channel-card:hover, .channel-card:focus-visible { transform: translateY(-5px); border-color: rgba(139,92,246,.6); box-shadow: 0 18px 40px rgba(0,0,0,.5), 0 0 30px rgba(139,92,246,.2); }
+    .channel-card:hover::before, .channel-card:focus-visible::before { opacity: 1; }
+    .channel-card.playing { border-color: var(--cyan); background: linear-gradient(180deg, rgba(34,211,238,.14), rgba(139,92,246,.08)); box-shadow: 0 0 0 1px var(--cyan), 0 14px 40px rgba(34,211,238,.2); }
 
     .logo-box {
-      width: 42px;
-      height: 42px;
-      background: #080d18;
-      border: 1px solid rgba(148, 163, 184, 0.12);
-      border-radius: 10px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      margin-bottom: 7px;
-      overflow: hidden;
-      padding: 4px;
+      position: relative; width: 74px; height: 74px; border-radius: 20px; padding: 10px;
+      background: rgba(255,255,255,.94); display: grid; place-items: center; overflow: hidden;
+      box-shadow: 0 8px 22px rgba(0,0,0,.35); transition: transform .25s;
     }
+    .channel-card:hover .logo-box { transform: scale(1.06); }
+    .logo-box img { max-width: 100%; max-height: 100%; object-fit: contain; }
+    .logo-box .play {
+      position: absolute; inset: 0; display: grid; place-items: center; background: rgba(8,10,24,.72); color: #fff; font-size: 26px;
+      opacity: 0; transition: opacity .2s;
+    }
+    .channel-card:hover .play { opacity: 1; }
+    .channel-card.playing .play { display: none; }
 
-    .logo-box img {
-      max-width: 100%;
-      max-height: 100%;
-      object-fit: contain;
-    }
+    .ch-name { font-weight: 800; font-size: .83rem; line-height: 1.35; min-height: 2.25em; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; position: relative; }
 
-    .ch-name {
-      font-weight: 700;
-      font-size: 0.72rem;
-      color: var(--text-main);
-      display: -webkit-box;
-      -webkit-line-clamp: 2;
-      -webkit-box-orient: vertical;
-      overflow: hidden;
-      line-height: 1.35;
+    .card-fav {
+      position: absolute; top: 8px; inset-inline-start: 8px; z-index: 2; width: 28px; height: 28px; border-radius: 9px; border: 0; cursor: pointer;
+      display: grid; place-items: center; font-size: 14px; color: var(--muted); background: rgba(5,7,15,.55);
+      opacity: 0; transform: scale(.85); transition: .2s;
     }
+    .channel-card:hover .card-fav, .card-fav.active, .channel-card:focus-within .card-fav { opacity: 1; transform: none; }
+    @media (hover: none) { .card-fav { opacity: 1; transform: none; } }
+    .card-fav:hover { color: #fde047; }
+    .card-fav.active { color: #facc15; }
+    .card-fav.active svg { fill: currentColor; }
+
+    .eq { position: absolute; top: 11px; inset-inline-end: 11px; display: none; align-items: flex-end; gap: 2px; height: 14px; }
+    .channel-card.playing .eq { display: flex; }
+    .eq span { width: 3px; border-radius: 2px; background: var(--cyan); animation: eq 1s ease-in-out infinite; }
+    .eq span:nth-child(1) { height: 60%; animation-delay: -.2s; }
+    .eq span:nth-child(2) { height: 100%; animation-delay: -.5s; }
+    .eq span:nth-child(3) { height: 40%; animation-delay: -.8s; }
+    @keyframes eq { 0%,100% { transform: scaleY(.35); } 50% { transform: scaleY(1); } }
+    .eq span { transform-origin: bottom; }
+
+    .skeleton { height: 160px; border-radius: var(--radius); background: linear-gradient(100deg, rgba(255,255,255,.04) 30%, rgba(255,255,255,.1) 50%, rgba(255,255,255,.04) 70%); background-size: 220% 100%; animation: shimmer 1.3s linear infinite; border: 1px solid var(--line); }
+    @keyframes shimmer { from { background-position: 120% 0; } to { background-position: -120% 0; } }
 
     .empty-state {
-      grid-column: 1 / -1;
-      text-align: center;
-      padding: 36px 15px;
-      color: var(--text-muted);
-      font-weight: 600;
-      font-size: 0.88rem;
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      border-radius: 14px;
+      grid-column: 1 / -1; text-align: center; padding: 60px 20px; color: var(--muted); font-weight: 700;
+      border: 1px dashed var(--line-2); border-radius: 22px; background: var(--surface);
     }
+    .empty-state .ico { font-size: 42px; color: var(--violet); margin-bottom: 10px; }
+
+    .more-wrap { display: flex; justify-content: center; margin-top: 26px; }
+    .more-wrap .btn { height: 46px; padding: 0 28px; font-size: .9rem; }
+
+    .toast {
+      position: fixed; bottom: 22px; left: 50%; transform: translate(-50%, 30px); opacity: 0; z-index: 10000; pointer-events: none;
+      background: rgba(20,24,44,.96); border: 1px solid var(--line-2); color: var(--text);
+      font-weight: 800; font-size: .85rem; padding: 11px 20px; border-radius: 14px; box-shadow: 0 14px 40px rgba(0,0,0,.6); transition: .3s; max-width: 90vw;
+    }
+    .toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+    footer { text-align: center; color: var(--muted); font-size: .78rem; font-weight: 700; padding: 10px 20px 36px; }
+    footer b { font-family: var(--latin); background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
+
+    /* ===== الجوال ===== */
+    @media (max-width: 760px) {
+      .header-in { flex-wrap: wrap; padding: 10px 14px; gap: 10px; }
+      .brand-text { font-size: 1.35rem; }
+      .brand-mark { width: 36px; height: 36px; }
+      .search { order: 3; flex-basis: 100%; max-width: none; }
+      .live-badge { margin-inline-start: auto; font-size: .74rem; padding: 6px 11px; }
+      .search kbd { display: none; }
+      .container { padding: 14px 12px 60px; }
+      .hero { border-radius: 22px; }
+      .player-wrapper.active { position: sticky; top: 112px; z-index: 50; margin-inline: -4px; border-radius: 16px; }
+      .player-wrapper.pseudo-fullscreen { position: fixed; top: 0; margin: 0; }
+      video { max-height: 38vh; }
+      .now-playing-bar { padding: 10px 12px; }
+      .np-logo { display: none; }
+      .logo-box { width: 62px; height: 62px; border-radius: 17px; }
+      .result-count { display: none; }
+      .select-wrap { flex: 1 1 100%; }
+    }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; } }
   </style>
 </head>
 <body>
+  <div class="aurora"><i></i><i></i><i></i></div>
+  <div class="grid-dots"></div>
 
   <header>
-    <div class="brand">Aljamry <span class="tv-tag">TV</span></div>
-    <div class="live-badge"><span class="dot"></span> <span id="total-counter">جاري التحميل...</span></div>
+    <div class="header-in">
+      <div class="brand" onclick="goHome()" role="link" tabindex="0" aria-label="الرئيسية">
+        <div class="brand-mark">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="6" width="19" height="13" rx="3"/><path d="M8 2.5l4 3.5 4-3.5"/><path d="M10.5 10.5l4 2.5-4 2.5z" fill="currentColor"/></svg>
+        </div>
+        <div class="brand-text">Aljamry <b>TV</b></div>
+      </div>
+
+      <div class="search">
+        <span class="ico" id="search-icon"></span>
+        <input id="search-input" type="search" placeholder="ابحث عن قناة..." autocomplete="off" aria-label="بحث عن قناة">
+        <kbd>/</kbd>
+        <button class="clear" id="search-clear" type="button" aria-label="مسح البحث">✕</button>
+      </div>
+
+      <div class="live-badge"><span class="dot"></span><span id="total-counter">جاري التحميل...</span></div>
+    </div>
   </header>
 
   <div class="container">
-    <!-- مشغل الفيديو (مخفي لحين اختيار قناة) -->
+
+    <section class="hero" id="hero">
+      <div class="rings"><span></span><span></span><span></span><span></span></div>
+      <div class="hero-tag"><span class="dot"></span> بث مباشر على مدار الساعة</div>
+      <h1>كل القنوات العربية<br><em>في مكان واحد</em></h1>
+      <p>اختر قناتك وشاهد فوراً. أخبار، رياضة، أفلام، أطفال وأكثر.</p>
+      <div class="stats">
+        <div class="stat"><b id="stat-channels">0</b><span>قناة</span></div>
+        <div class="stat"><b id="stat-countries">0</b><span>دولة</span></div>
+        <div class="stat"><b id="stat-cats">0</b><span>تصنيف</span></div>
+      </div>
+    </section>
+
     <div class="player-wrapper" id="player-wrapper">
-      <video id="tv-player" controls playsinline></video>
+      <div class="video-stage">
+        <video id="tv-player" playsinline></video>
+        <div class="vc-loader" id="vc-loader"><div class="ring"></div></div>
+        <div class="vc" id="vc">
+          <div class="vc-top" id="vc-title"></div>
+          <button class="vc-center" id="vc-center" tabindex="-1" aria-hidden="true"></button>
+          <div class="vc-bar">
+            <button class="vc-btn" id="vc-play" aria-label="تشغيل / إيقاف"></button>
+            <div class="vc-vol">
+              <button class="vc-btn" id="vc-mute" aria-label="كتم الصوت"></button>
+              <input type="range" id="vc-vol" min="0" max="1" step="0.05" value="1" aria-label="مستوى الصوت">
+            </div>
+            <button class="vc-live" id="vc-golive" title="الانتقال إلى البث المباشر"><span class="dot"></span>مباشر</button>
+            <span class="vc-spacer"></span>
+            <div class="vc-quality" id="vc-quality">
+              <button class="vc-btn txt" id="vc-q-btn" aria-label="الجودة">تلقائي</button>
+              <div class="vc-menu" id="vc-menu"></div>
+            </div>
+            <button class="vc-btn" id="vc-fs" title="ملء الشاشة" aria-label="ملء الشاشة"></button>
+          </div>
+        </div>
+      </div>
       <div class="now-playing-bar">
-        <div class="player-info">
-          <div class="now-playing-title" id="current-channel-name">اختر قناة</div>
-          <div class="status-text" id="status-msg">جاهز</div>
+        <div class="np-left">
+          <div class="np-logo"><img id="np-logo" alt=""></div>
+          <div class="player-info">
+            <div class="now-playing-title" id="current-channel-name">اختر قناة</div>
+            <div class="status-text" id="status-msg">جاهز</div>
+          </div>
         </div>
         <div class="player-actions">
-          <button class="player-fav-btn" id="player-fav-btn" onclick="toggleCurrentFavorite()" title="إضافة للمفضلة"></button>
-          <select id="quality-select" class="quality-select" onchange="changeQuality(this.value)" title="جودة الفيديو">
-            <option value="-1">الجودة: تلقائي</option>
-          </select>
-          <button class="ctrl-btn" id="fullscreen-btn" onclick="toggleFullscreen()" title="ملء الشاشة">⛶</button>
-          <button class="close-player-btn" onclick="closePlayer()" title="إغلاق المشغل">✕</button>
+          <button class="btn retry" id="retry-btn" onclick="retryStream()"><span class="ico" id="retry-ico"></span>إعادة المحاولة</button>
+          <button class="btn fav" id="player-fav-btn" onclick="toggleCurrentFavorite()" title="إضافة للمفضلة" aria-label="المفضلة"></button>
+          <button class="btn danger" onclick="closePlayer()" title="إغلاق المشغل" aria-label="إغلاق المشغل">✕</button>
         </div>
       </div>
     </div>
 
-    <!-- فلتر الدولة الاحترافي بدون إيموجي -->
-    <div class="controls-section">
+    <div class="toolbar">
       <div class="select-wrap">
-        <span class="select-prefix-icon" id="country-select-icon"></span>
-        <select id="country-filter" class="country-select" onchange="handleCountryChange()">
+        <span class="ico" id="country-select-icon"></span>
+        <select id="country-filter" class="country-select" onchange="handleCountryChange()" aria-label="الدولة">
           <option value="ALL">كل الدول</option>
         </select>
       </div>
+      <button class="btn home-btn" id="home-btn" onclick="goHome()"><span class="ico" id="home-icon-slot"></span>الرئيسية</button>
+      <div class="result-count" id="result-count"></div>
     </div>
 
-    <!-- زر المنزل وشريط التصنيفات العربية -->
-    <div class="categories-row">
-      <button class="home-btn" id="home-btn" onclick="goHome()" title="العودة إلى كل القنوات">
-        <span class="svg-icon" id="home-icon-slot"></span>
-        <span>الرئيسية</span>
-      </button>
-      <div class="categories-bar" id="categories-bar"></div>
-    </div>
+    <div class="categories-wrap"><div class="categories-bar" id="categories-bar"></div></div>
 
-    <!-- شبكة القنوات -->
     <div class="channels-grid" id="channels-grid">
-      <div class="empty-state">جاري جلب وتصنيف القنوات العربية...</div>
+      <div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div>
+      <div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div>
     </div>
+    <div class="more-wrap" id="more-wrap"></div>
   </div>
+
+  <footer>© <span id="year"></span> <b>Aljamry TV</b></footer>
+  <div class="toast" id="toast"></div>
 
   <script>
     const playlistUrl = 'https://iptv-org.github.io/iptv/languages/ara.m3u';
-    const playerWrapper = document.getElementById('player-wrapper');
-    const video = document.getElementById('tv-player');
-    const statusMsg = document.getElementById('status-msg');
-    const currentChannelTitle = document.getElementById('current-channel-name');
-    const playerFavBtn = document.getElementById('player-fav-btn');
-    const qualitySelect = document.getElementById('quality-select');
-    const fullscreenBtn = document.getElementById('fullscreen-btn');
-    const homeBtn = document.getElementById('home-btn');
-    const homeIconSlot = document.getElementById('home-icon-slot');
-    const countrySelectIcon = document.getElementById('country-select-icon');
-    const grid = document.getElementById('channels-grid');
-    const categoriesBar = document.getElementById('categories-bar');
-    const countryFilter = document.getElementById('country-filter');
-    const totalCounter = document.getElementById('total-counter');
+    const PAGE_SIZE = 120;
+    const $ = id => document.getElementById(id);
+
+    const playerWrapper = $('player-wrapper');
+    const video = $('tv-player');
+    const statusMsg = $('status-msg');
+    const currentChannelTitle = $('current-channel-name');
+    const npLogo = $('np-logo');
+    const playerFavBtn = $('player-fav-btn');
+    const fullscreenBtn = $('vc-fs');
+    const vc = $('vc'), vcLoader = $('vc-loader'), vcPlay = $('vc-play'), vcCenter = $('vc-center');
+    const vcMute = $('vc-mute'), vcVol = $('vc-vol'), vcTitle = $('vc-title');
+    const vcQuality = $('vc-quality'), vcQBtn = $('vc-q-btn'), vcMenu = $('vc-menu');
+    const retryBtn = $('retry-btn');
+    const homeBtn = $('home-btn');
+    const grid = $('channels-grid');
+    const moreWrap = $('more-wrap');
+    const categoriesBar = $('categories-bar');
+    const countryFilter = $('country-filter');
+    const totalCounter = $('total-counter');
+    const searchInput = $('search-input');
+    const resultCount = $('result-count');
+    const hero = $('hero');
 
     let hls = null;
     let allChannels = [];
@@ -651,194 +581,196 @@
     let selectedCategory = 'ALL';
     let currentPlayingUrl = '';
     let currentPlayingName = '';
-    let isPausedByUser = false;
+    let visibleLimit = PAGE_SIZE;
     let isResuming = false;
-    let favorites = JSON.parse(localStorage.getItem('aljamry_tv_favs') || '[]');
+    let toastTimer = null;
+    let favorites = [];
+    try { favorites = JSON.parse(localStorage.getItem('aljamry_tv_favs') || '[]'); } catch (_) { favorites = []; }
 
-    const svgIcons = {
-      home: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1v-9.5z"/></svg>`,
-      globe: `<svg viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3.6 9h16.8M3.6 15h16.8"/><path d="M12 3a14 14 0 0 0 0 18M12 3a14 14 0 0 1 0 18"/></svg>`,
-      spark: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l2.4 7.2L22 12l-7.6 2.8L12 22l-2.4-7.2L2 12l7.6-2.8L12 2z"/></svg>`,
-      star: `<svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2.5 14.9 8.6 21.6 9.5 16.7 14.2 17.9 20.9 12 17.7 6.1 20.9 7.3 14.2 2.4 9.5 9.1 8.6 12 2.5"/></svg>`,
-      news: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 8h10M7 12h6M7 16h4"/></svg>`,
-      kids: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8.5 14.5s1.2 1.8 3.5 1.8 3.5-1.8 3.5-1.8"/><circle cx="9" cy="10" r="1" fill="currentColor"/><circle cx="15" cy="10" r="1" fill="currentColor"/></svg>`,
-      tv: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="13" rx="2"/><path d="M8 2l4 4 4-4"/></svg>`,
-      sports: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 3v18M3 12h18"/></svg>`,
-      movies: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 4v16M17 4v16M3 9h4M17 9h4M3 15h4M17 15h4"/></svg>`,
-      series: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="16" height="14" rx="2"/><path d="M10 9l5 3-5 3V9z"/></svg>`,
-      religious: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3c-3.5 3-5 5.5-5 8a5 5 0 0 0 10 0c0-2.5-1.5-5-5-8z"/><path d="M4 20h16"/></svg>`,
-      doc: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M2 12h20"/><path d="M12 3a15 15 0 0 1 0 18a15 15 0 0 1 0-18"/></svg>`,
-      music: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>`,
-      signal: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.9 19.1C1 15.2 1 8.8 4.9 4.9M7.8 16.2c-2.3-2.3-2.3-6.1 0-8.5M16.2 7.8c2.3 2.3 2.3 6.1 0 8.5M19.1 4.9c3.9 3.9 3.9 10.3 0 14.2"/><circle cx="12" cy="12" r="2" fill="currentColor"/></svg>`,
-      pause: `<svg viewBox="0 0 24 24" fill="#facc15"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>`,
-      alert: `<svg viewBox="0 0 24 24" fill="none" stroke="#ef4444" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.9L1.8 18.5A2 2 0 0 0 3.5 21.5h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/></svg>`
+    const I = {
+      home: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1v-9.5z"/></svg>',
+      globe: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3.6 9h16.8M3.6 15h16.8"/><path d="M12 3a14 14 0 0 0 0 18M12 3a14 14 0 0 1 0 18"/></svg>',
+      spark: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l2.4 7.2L22 12l-7.6 2.8L12 22l-2.4-7.2L2 12l7.6-2.8L12 2z"/></svg>',
+      star: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2.5 14.9 8.6 21.6 9.5 16.7 14.2 17.9 20.9 12 17.7 6.1 20.9 7.3 14.2 2.4 9.5 9.1 8.6 12 2.5"/></svg>',
+      news: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 8h10M7 12h6M7 16h4"/></svg>',
+      kids: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8.5 14.5s1.2 1.8 3.5 1.8 3.5-1.8 3.5-1.8"/><circle cx="9" cy="10" r="1" fill="currentColor"/><circle cx="15" cy="10" r="1" fill="currentColor"/></svg>',
+      tv: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="13" rx="2"/><path d="M8 2l4 4 4-4"/></svg>',
+      sports: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 3v18M3 12h18"/></svg>',
+      movies: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 4v16M17 4v16M3 9h4M17 9h4M3 15h4M17 15h4"/></svg>',
+      series: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="16" height="14" rx="2"/><path d="M10 9l5 3-5 3V9z"/></svg>',
+      religious: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3c-3.5 3-5 5.5-5 8a5 5 0 0 0 10 0c0-2.5-1.5-5-5-8z"/><path d="M4 20h16"/></svg>',
+      doc: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M2 12h20"/><path d="M12 3a15 15 0 0 1 0 18a15 15 0 0 1 0-18"/></svg>',
+      music: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>',
+      signal: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.9 19.1C1 15.2 1 8.8 4.9 4.9M7.8 16.2c-2.3-2.3-2.3-6.1 0-8.5M16.2 7.8c2.3 2.3 2.3 6.1 0 8.5M19.1 4.9c3.9 3.9 3.9 10.3 0 14.2"/><circle cx="12" cy="12" r="2" fill="currentColor"/></svg>',
+      pause: '<svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>',
+      alert: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.9L1.8 18.5A2 2 0 0 0 3.5 21.5h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/></svg>',
+      search: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>',
+      play: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg>',
+      expand: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>',
+      shrink: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg>',
+      vol: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5L6 9H3v6h3l5 4V5z" fill="currentColor"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg>',
+      mute: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5L6 9H3v6h3l5 4V5z" fill="currentColor"/><path d="M16 9.5l5 5M21 9.5l-5 5"/></svg>',
+      refresh: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg>'
     };
+    const ico = (name, extra = '') => `<span class="ico" ${extra}>${I[name]}</span>`;
 
-    homeIconSlot.innerHTML = svgIcons.home;
-    countrySelectIcon.innerHTML = svgIcons.globe;
-    playerFavBtn.innerHTML = svgIcons.star;
+    $('home-icon-slot').innerHTML = I.home;
+    $('country-select-icon').innerHTML = I.globe;
+    $('search-icon').innerHTML = I.search;
+    $('retry-ico').innerHTML = I.refresh;
+    playerFavBtn.innerHTML = ico('star');
+    fullscreenBtn.innerHTML = ico('expand');
+    $('year').textContent = new Date().getFullYear();
 
     const categoryDictionary = {
-      'News': { label: 'إخبارية', icon: svgIcons.news },
-      'Kids': { label: 'أطفال', icon: svgIcons.kids },
-      'General': { label: 'عامة', icon: svgIcons.tv },
-      'Sports': { label: 'رياضية', icon: svgIcons.sports },
-      'Movies': { label: 'أفلام', icon: svgIcons.movies },
-      'Series': { label: 'مسلسلات', icon: svgIcons.series },
-      'Religious': { label: 'دينية', icon: svgIcons.religious },
-      'Documentary': { label: 'وثائقية', icon: svgIcons.doc },
-      'Entertainment': { label: 'ترفيهية', icon: svgIcons.spark },
-      'Music': { label: 'موسيقى', icon: svgIcons.music },
-      'Education': { label: 'تعليمية', icon: svgIcons.news },
-      'Culture': { label: 'ثقافية', icon: svgIcons.tv },
-      'Business': { label: 'اقتصادية', icon: svgIcons.signal },
-      'Lifestyle': { label: 'منوعات', icon: svgIcons.spark },
-      'Comedy': { label: 'كوميديا', icon: svgIcons.kids },
-      'Cooking': { label: 'طبخ', icon: svgIcons.spark },
-      'Travel': { label: 'سفر وسياحة', icon: svgIcons.doc },
-      'Undefined': { label: 'منوعة', icon: svgIcons.signal }
+      'News': { label: 'إخبارية', icon: 'news' },
+      'Kids': { label: 'أطفال', icon: 'kids' },
+      'General': { label: 'عامة', icon: 'tv' },
+      'Sports': { label: 'رياضية', icon: 'sports' },
+      'Movies': { label: 'أفلام', icon: 'movies' },
+      'Series': { label: 'مسلسلات', icon: 'series' },
+      'Religious': { label: 'دينية', icon: 'religious' },
+      'Documentary': { label: 'وثائقية', icon: 'doc' },
+      'Entertainment': { label: 'ترفيهية', icon: 'spark' },
+      'Music': { label: 'موسيقى', icon: 'music' },
+      'Education': { label: 'تعليمية', icon: 'news' },
+      'Culture': { label: 'ثقافية', icon: 'tv' },
+      'Business': { label: 'اقتصادية', icon: 'signal' },
+      'Lifestyle': { label: 'منوعات', icon: 'spark' },
+      'Comedy': { label: 'كوميديا', icon: 'kids' },
+      'Cooking': { label: 'طبخ', icon: 'spark' },
+      'Travel': { label: 'سفر وسياحة', icon: 'doc' },
+      'Undefined': { label: 'منوعة', icon: 'signal' }
     };
 
     const countriesDictionary = {
       'SD': { name: 'السودان', priority: 1 },
-      'AE': { name: 'الإمارات', priority: 2 },
-      'BH': { name: 'البحرين', priority: 2 },
-      'DZ': { name: 'الجزائر', priority: 2 },
-      'DJ': { name: 'جيبوتي', priority: 2 },
-      'IQ': { name: 'العراق', priority: 2 },
-      'JO': { name: 'الأردن', priority: 2 },
-      'KM': { name: 'جزر القمر', priority: 2 },
-      'KW': { name: 'الكويت', priority: 2 },
-      'LB': { name: 'لبنان', priority: 2 },
-      'LY': { name: 'ليبيا', priority: 2 },
-      'MA': { name: 'المغرب', priority: 2 },
-      'MR': { name: 'موريتانيا', priority: 2 },
-      'EG': { name: 'مصر', priority: 2 },
-      'OM': { name: 'عُمان', priority: 2 },
-      'PS': { name: 'فلسطين', priority: 2 },
-      'QA': { name: 'قطر', priority: 2 },
-      'SA': { name: 'السعودية', priority: 2 },
-      'SO': { name: 'الصومال', priority: 2 },
-      'SY': { name: 'سوريا', priority: 2 },
-      'TN': { name: 'تونس', priority: 2 },
-      'YE': { name: 'اليمن', priority: 2 },
-      'GB': { name: 'بريطانيا', priority: 3 },
-      'US': { name: 'أمريكا', priority: 3 },
-      'FR': { name: 'فرنسا', priority: 3 },
-      'DE': { name: 'ألمانيا', priority: 3 },
-      'TR': { name: 'تركيا', priority: 3 },
-      'RU': { name: 'روسيا', priority: 3 },
-      'CN': { name: 'الصين', priority: 3 },
-      'IR': { name: 'إيران', priority: 3 },
+      'AE': { name: 'الإمارات', priority: 2 }, 'BH': { name: 'البحرين', priority: 2 }, 'DZ': { name: 'الجزائر', priority: 2 },
+      'DJ': { name: 'جيبوتي', priority: 2 }, 'IQ': { name: 'العراق', priority: 2 }, 'JO': { name: 'الأردن', priority: 2 },
+      'KM': { name: 'جزر القمر', priority: 2 }, 'KW': { name: 'الكويت', priority: 2 }, 'LB': { name: 'لبنان', priority: 2 },
+      'LY': { name: 'ليبيا', priority: 2 }, 'MA': { name: 'المغرب', priority: 2 }, 'MR': { name: 'موريتانيا', priority: 2 },
+      'EG': { name: 'مصر', priority: 2 }, 'OM': { name: 'عُمان', priority: 2 }, 'PS': { name: 'فلسطين', priority: 2 },
+      'QA': { name: 'قطر', priority: 2 }, 'SA': { name: 'السعودية', priority: 2 }, 'SO': { name: 'الصومال', priority: 2 },
+      'SY': { name: 'سوريا', priority: 2 }, 'TN': { name: 'تونس', priority: 2 }, 'YE': { name: 'اليمن', priority: 2 },
+      'GB': { name: 'بريطانيا', priority: 3 }, 'US': { name: 'أمريكا', priority: 3 }, 'FR': { name: 'فرنسا', priority: 3 },
+      'DE': { name: 'ألمانيا', priority: 3 }, 'TR': { name: 'تركيا', priority: 3 }, 'RU': { name: 'روسيا', priority: 3 },
+      'CN': { name: 'الصين', priority: 3 }, 'IR': { name: 'إيران', priority: 3 },
       'INT': { name: 'دولية / عامة', priority: 4 }
     };
 
-    const fallbackLogo = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23162238'/%3E%3Crect x='14' y='18' width='36' height='24' rx='5' fill='none' stroke='%2338bdf8' stroke-width='3'/%3E%3Cpolygon points='28,25 39,30 28,35' fill='%23818cf8'/%3E%3C/svg%3E";
+    const fallbackLogo = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23e8ecf8'/%3E%3Crect x='14' y='18' width='36' height='24' rx='5' fill='none' stroke='%238b5cf6' stroke-width='3'/%3E%3Cpolygon points='28,25 39,30 28,35' fill='%2322d3ee'/%3E%3C/svg%3E";
 
+    const escapeHtml = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    const normalize = s => String(s).toLowerCase()
+      .replace(/[\u064B-\u065F\u0670\u0640]/g, '')
+      .replace(/[أإآٱ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه');
+
+    function toast(msg) {
+      const t = $('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => t.classList.remove('show'), 2400);
+    }
+
+    /* ===== تحميل القنوات ===== */
     fetch(playlistUrl)
-      .then(res => {
-        if (!res.ok) throw new Error('فشل جلب القائمة');
-        return res.text();
-      })
+      .then(res => { if (!res.ok) throw new Error('فشل جلب القائمة'); return res.text(); })
       .then(data => {
         const lines = data.split('\n').map(l => l.trim()).filter(Boolean);
         const foundCountries = new Set();
 
         for (let i = 0; i < lines.length; i++) {
-          if (lines[i].startsWith('#EXTINF')) {
-            const info = lines[i];
-            const name = info.split(',').slice(1).join(',').trim() || 'قناة عربية';
+          if (!lines[i].startsWith('#EXTINF')) continue;
+          const info = lines[i];
+          const name = info.split(',').slice(1).join(',').trim() || 'قناة عربية';
 
-            const groupMatch = info.match(/group-title="([^"]*)"/i);
-            let rawGroup = (groupMatch && groupMatch[1]) ? groupMatch[1].split(';')[0].trim() : 'Undefined';
-            if (!rawGroup) rawGroup = 'Undefined';
-            rawGroup = rawGroup.charAt(0).toUpperCase() + rawGroup.slice(1);
+          const groupMatch = info.match(/group-title="([^"]*)"/i);
+          let rawGroup = (groupMatch && groupMatch[1]) ? groupMatch[1].split(';')[0].trim() : 'Undefined';
+          if (!rawGroup) rawGroup = 'Undefined';
+          rawGroup = rawGroup.charAt(0).toUpperCase() + rawGroup.slice(1);
 
-            const logoMatch = info.match(/tvg-logo="([^"]*)"/i);
-            const logo = (logoMatch && logoMatch[1]) ? logoMatch[1] : fallbackLogo;
+          const logoMatch = info.match(/tvg-logo="([^"]*)"/i);
+          const logo = (logoMatch && logoMatch[1]) ? logoMatch[1] : fallbackLogo;
 
-            const idMatch = info.match(/tvg-id="([^"]*)"/i);
-            const tvgId = idMatch ? idMatch[1] : '';
-            let countryCode = 'INT';
-            if (tvgId.includes('.')) {
-              const extracted = tvgId.split('.').pop().split('@')[0].toUpperCase();
-              if (countriesDictionary[extracted]) {
-                countryCode = extracted;
-              }
-            }
+          const idMatch = info.match(/tvg-id="([^"]*)"/i);
+          const tvgId = idMatch ? idMatch[1] : '';
+          let countryCode = 'INT';
+          if (tvgId.includes('.')) {
+            const extracted = tvgId.split('.').pop().split('@')[0].toUpperCase();
+            if (countriesDictionary[extracted]) countryCode = extracted;
+          }
 
-            let streamUrl = '';
-            for (let j = i + 1; j < lines.length; j++) {
-              if (!lines[j].startsWith('#')) {
-                streamUrl = lines[j];
-                i = j;
-                break;
-              }
-            }
+          let streamUrl = '';
+          for (let j = i + 1; j < lines.length; j++) {
+            if (!lines[j].startsWith('#')) { streamUrl = lines[j]; i = j; break; }
+          }
 
-            if (streamUrl.startsWith('https://')) {
-              allChannels.push({
-                name,
-                url: streamUrl,
-                logo,
-                categoryKey: rawGroup,
-                countryCode
-              });
-              foundCategoriesSet.add(rawGroup);
-              foundCountries.add(countryCode);
-            }
+          if (streamUrl.startsWith('https://')) {
+            allChannels.push({ name, url: streamUrl, logo, categoryKey: rawGroup, countryCode, norm: normalize(name) });
+            foundCategoriesSet.add(rawGroup);
+            foundCountries.add(countryCode);
           }
         }
 
         totalCounter.textContent = `${allChannels.length} قناة مباشرة`;
+        $('stat-channels').textContent = allChannels.length;
+        $('stat-countries').textContent = foundCountries.size;
+        $('stat-cats').textContent = foundCategoriesSet.size;
         buildCategoryButtons(foundCategoriesSet);
         buildCountryDropdown(foundCountries);
         updateHomeButtonVisibility();
         renderChannels();
       })
       .catch(err => {
-        grid.innerHTML = '<div class="empty-state">تعذر تحميل قائمة القنوات. تأكد من اتصالك بالإنترنت وأعد المحاولة.</div>';
+        grid.innerHTML = `<div class="empty-state">${ico('alert')}<div>تعذر تحميل قائمة القنوات. تأكد من اتصالك بالإنترنت وأعد المحاولة.</div></div>`;
+        grid.querySelector('.ico').style.fontSize = '42px';
         totalCounter.textContent = 'غير متصل';
         console.error(err);
       });
 
     function getCategoryMeta(catKey) {
-      return categoryDictionary[catKey] || { label: catKey, icon: svgIcons.signal };
+      return categoryDictionary[catKey] || { label: catKey, icon: 'signal' };
+    }
+
+    function isFiltered() {
+      return selectedCategory !== 'ALL' || countryFilter.value !== 'ALL' || searchInput.value.trim() !== '';
     }
 
     function updateHomeButtonVisibility() {
-      const isFiltered = selectedCategory !== 'ALL' || countryFilter.value !== 'ALL';
-      homeBtn.classList.toggle('visible', isFiltered);
+      homeBtn.classList.toggle('visible', isFiltered());
     }
 
+    /* ===== المفضلة ===== */
+    function saveFavs() {
+      try { localStorage.setItem('aljamry_tv_favs', JSON.stringify(favorites)); } catch (_) {}
+      const pill = $('fav-count');
+      if (pill) pill.textContent = favorites.length;
+    }
+
+    function toggleFavorite(url) {
+      if (!url) return;
+      const was = favorites.includes(url);
+      favorites = was ? favorites.filter(u => u !== url) : [...favorites, url];
+      saveFavs();
+      toast(was ? 'أُزيلت من المفضلة' : 'أُضيفت إلى المفضلة');
+      syncPlayerFavoriteButton();
+      renderChannels(false);
+    }
+
+    function toggleCurrentFavorite() { toggleFavorite(currentPlayingUrl); }
+
     function syncPlayerFavoriteButton() {
-      if (!currentPlayingUrl) {
-        playerFavBtn.classList.remove('active');
-        return;
-      }
-      const isFav = favorites.includes(currentPlayingUrl);
-      playerFavBtn.classList.toggle('active', isFav);
+      const isFav = currentPlayingUrl && favorites.includes(currentPlayingUrl);
+      playerFavBtn.classList.toggle('active', Boolean(isFav));
       playerFavBtn.title = isFav ? 'إزالة من المفضلة' : 'إضافة للمفضلة';
     }
 
-    function toggleCurrentFavorite() {
-      if (!currentPlayingUrl) return;
-      if (favorites.includes(currentPlayingUrl)) {
-        favorites = favorites.filter(u => u !== currentPlayingUrl);
-      } else {
-        favorites.push(currentPlayingUrl);
-      }
-      localStorage.setItem('aljamry_tv_favs', JSON.stringify(favorites));
-      syncPlayerFavoriteButton();
-      buildCategoryButtons(foundCategoriesSet);
-      if (selectedCategory === 'FAV') {
-        renderChannels();
-      }
-    }
-
+    /* ===== التنقل والتصفية ===== */
     function goHome() {
       selectedCategory = 'ALL';
       countryFilter.value = 'ALL';
+      searchInput.value = '';
       buildCategoryButtons(foundCategoriesSet);
       updateHomeButtonVisibility();
       renderChannels();
@@ -852,55 +784,42 @@
 
     function buildCategoryButtons(categoriesSet) {
       let html = `
-        <button class="cat-btn ${selectedCategory === 'ALL' ? 'active' : ''}" onclick="setCategory('ALL', this)">
-          <span class="svg-icon">${svgIcons.spark}</span>
-          <span>الكل</span>
-          <span class="count-pill">${allChannels.length}</span>
+        <button class="cat-btn ${selectedCategory === 'ALL' ? 'active' : ''}" data-cat="ALL">
+          ${ico('spark')}<span>الكل</span><span class="count-pill">${allChannels.length}</span>
         </button>
-        <button class="cat-btn ${selectedCategory === 'FAV' ? 'active' : ''}" onclick="setCategory('FAV', this)">
-          <span class="svg-icon">${svgIcons.star}</span>
-          <span>المفضلة</span>
-          <span class="count-pill">${favorites.length}</span>
-        </button>
-      `;
+        <button class="cat-btn ${selectedCategory === 'FAV' ? 'active' : ''}" data-cat="FAV">
+          ${ico('star')}<span>المفضلة</span><span class="count-pill" id="fav-count">${favorites.length}</span>
+        </button>`;
 
       const priority = ['News', 'General', 'Kids', 'Sports', 'Movies', 'Series', 'Religious', 'Documentary'];
       const sorted = Array.from(categoriesSet).sort((a, b) => {
-        const idxA = priority.indexOf(a);
-        const idxB = priority.indexOf(b);
-        if (idxA !== -1 && idxB !== -1) return idxA - idxB;
-        if (idxA !== -1) return -1;
-        if (idxB !== -1) return 1;
+        const iA = priority.indexOf(a), iB = priority.indexOf(b);
+        if (iA !== -1 && iB !== -1) return iA - iB;
+        if (iA !== -1) return -1;
+        if (iB !== -1) return 1;
         return getCategoryMeta(a).label.localeCompare(getCategoryMeta(b).label, 'ar');
       });
 
       sorted.forEach(catKey => {
         const count = allChannels.filter(c => c.categoryKey === catKey).length;
-        if (count === 0) return;
+        if (!count) return;
         const meta = getCategoryMeta(catKey);
-        const activeClass = selectedCategory === catKey ? 'active' : '';
         html += `
-          <button class="cat-btn ${activeClass}" onclick="setCategory('${catKey}', this)">
-            <span class="svg-icon">${meta.icon}</span>
-            <span>${meta.label}</span>
-            <span class="count-pill">${count}</span>
-          </button>
-        `;
+          <button class="cat-btn ${selectedCategory === catKey ? 'active' : ''}" data-cat="${escapeHtml(catKey)}">
+            ${ico(meta.icon)}<span>${escapeHtml(meta.label)}</span><span class="count-pill">${count}</span>
+          </button>`;
       });
-
       categoriesBar.innerHTML = html;
     }
 
     function buildCountryDropdown(countriesSet) {
-      countryFilter.innerHTML = `<option value="ALL">كل الدول</option>`;
-
+      countryFilter.innerHTML = '<option value="ALL">كل الدول</option>';
       const sorted = Array.from(countriesSet).sort((a, b) => {
-        const metaA = countriesDictionary[a] || { name: a, priority: 3 };
-        const metaB = countriesDictionary[b] || { name: b, priority: 3 };
-        if (metaA.priority !== metaB.priority) return metaA.priority - metaB.priority;
-        return metaA.name.localeCompare(metaB.name, 'ar');
+        const mA = countriesDictionary[a] || { name: a, priority: 3 };
+        const mB = countriesDictionary[b] || { name: b, priority: 3 };
+        if (mA.priority !== mB.priority) return mA.priority - mB.priority;
+        return mA.name.localeCompare(mB.name, 'ar');
       });
-
       sorted.forEach(code => {
         const meta = countriesDictionary[code] || { name: code };
         const opt = document.createElement('option');
@@ -910,76 +829,141 @@
       });
     }
 
-    function setCategory(cat, btnElement) {
-      selectedCategory = cat;
-      document.querySelectorAll('.cat-btn').forEach(b => b.classList.remove('active'));
-      btnElement.classList.add('active');
+    categoriesBar.addEventListener('click', e => {
+      const btn = e.target.closest('.cat-btn');
+      if (!btn) return;
+      selectedCategory = btn.dataset.cat;
+      categoriesBar.querySelectorAll('.cat-btn').forEach(b => b.classList.toggle('active', b === btn));
       updateHomeButtonVisibility();
       renderChannels();
+    });
+
+    let searchTimer = null;
+    searchInput.addEventListener('input', () => {
+      clearTimeout(searchTimer);
+      searchTimer = setTimeout(() => { updateHomeButtonVisibility(); renderChannels(); }, 160);
+    });
+    $('search-clear').addEventListener('click', () => {
+      searchInput.value = '';
+      searchInput.focus();
+      updateHomeButtonVisibility();
+      renderChannels();
+    });
+
+    /* ===== عرض القنوات ===== */
+    function getFiltered() {
+      const country = countryFilter.value;
+      const q = normalize(searchInput.value.trim());
+      return allChannels.filter(ch => {
+        const okCat = selectedCategory === 'ALL' ? true
+          : selectedCategory === 'FAV' ? favorites.includes(ch.url)
+          : ch.categoryKey === selectedCategory;
+        const okCountry = country === 'ALL' || ch.countryCode === country;
+        const okSearch = !q || ch.norm.includes(q);
+        return okCat && okCountry && okSearch;
+      });
     }
 
-    function renderChannels() {
-      const selectedCountry = countryFilter.value;
+    function renderChannels(reset = true) {
+      if (reset) visibleLimit = PAGE_SIZE;
+      const filtered = getFiltered();
+      resultCount.innerHTML = `<b>${filtered.length}</b> قناة`;
 
-      const filtered = allChannels.filter(ch => {
-        const matchCat =
-          selectedCategory === 'ALL' ? true :
-          selectedCategory === 'FAV' ? favorites.includes(ch.url) :
-          ch.categoryKey === selectedCategory;
-        const matchCountry = selectedCountry === 'ALL' || ch.countryCode === selectedCountry;
-        return matchCat && matchCountry;
-      });
-
-      if (filtered.length === 0) {
-        grid.innerHTML = '<div class="empty-state">لا توجد قنوات مطابقة للخيارات الحالية.</div>';
+      if (!filtered.length) {
+        const msg = selectedCategory === 'FAV' && !favorites.length
+          ? 'لم تضف أي قناة إلى المفضلة بعد. اضغط على النجمة في أي قناة لإضافتها.'
+          : 'لا توجد قنوات مطابقة للخيارات الحالية.';
+        grid.innerHTML = `<div class="empty-state">${ico('search')}<div>${msg}</div></div>`;
+        moreWrap.innerHTML = '';
         return;
       }
 
-      grid.innerHTML = filtered.map(ch => {
+      const slice = filtered.slice(0, visibleLimit);
+      grid.innerHTML = slice.map((ch, idx) => {
+        const idxAll = allChannels.indexOf(ch);
         const isPlaying = currentPlayingUrl === ch.url;
+        const isFav = favorites.includes(ch.url);
+        const delay = reset ? Math.min(idx, 30) : 0;
         return `
-          <div class="channel-card ${isPlaying ? 'playing' : ''}" onclick="playChannel('${ch.url.replace(/'/g, "\\'")}', '${ch.name.replace(/'/g, "\\'")}')">
+          <div class="channel-card ${isPlaying ? 'playing' : ''}" data-i="${idxAll}" tabindex="0" role="button" aria-label="تشغيل ${escapeHtml(ch.name)}" style="--d:${delay};${reset ? '' : 'animation:none'}">
+            <button class="card-fav ${isFav ? 'active' : ''}" data-fav="${idxAll}" aria-label="المفضلة" title="المفضلة">${ico('star')}</button>
+            <div class="eq"><span></span><span></span><span></span></div>
             <div class="logo-box">
-              <img src="${ch.logo}" alt="${ch.name}" loading="lazy" onerror="this.src='${fallbackLogo}'">
+              <img src="${escapeHtml(ch.logo)}" alt="" loading="lazy" referrerpolicy="no-referrer">
+              <div class="play">${ico('play')}</div>
             </div>
-            <div class="ch-name">${ch.name}</div>
-          </div>
-        `;
+            <div class="ch-name">${escapeHtml(ch.name)}</div>
+          </div>`;
       }).join('');
+
+      const remaining = filtered.length - slice.length;
+      moreWrap.innerHTML = remaining > 0
+        ? `<button class="btn" id="more-btn">عرض المزيد (${remaining})</button>` : '';
     }
 
-    function resetQualityOptions() {
-      qualitySelect.innerHTML = '<option value="-1">الجودة: تلقائي</option>';
+    grid.addEventListener('error', e => {
+      const t = e.target;
+      if (t.tagName === 'IMG' && !t.dataset.fb) { t.dataset.fb = '1'; t.src = fallbackLogo; }
+    }, true);
+
+    grid.addEventListener('click', e => {
+      const fav = e.target.closest('.card-fav');
+      if (fav) { e.stopPropagation(); const ch = allChannels[+fav.dataset.fav]; if (ch) toggleFavorite(ch.url); return; }
+      const card = e.target.closest('.channel-card');
+      if (!card) return;
+      const ch = allChannels[+card.dataset.i];
+      if (ch) playChannel(ch);
+    });
+    grid.addEventListener('keydown', e => {
+      if ((e.key === 'Enter' || e.key === ' ') && e.target.classList.contains('channel-card')) {
+        e.preventDefault();
+        const ch = allChannels[+e.target.dataset.i];
+        if (ch) playChannel(ch);
+      }
+    });
+    moreWrap.addEventListener('click', e => {
+      if (e.target.closest('#more-btn')) { visibleLimit += PAGE_SIZE; renderChannels(false); }
+    });
+    document.querySelector('.brand').addEventListener('keydown', e => { if (e.key === 'Enter') goHome(); });
+
+    /* ===== الجودة ===== */
+    let qualityLevels = [];
+    let selectedLevel = -1;
+
+    function renderQualityMenu() {
+      vcQuality.classList.toggle('has', qualityLevels.length > 1);
+      const items = qualityLevels.map((l, i) => ({ v: i, h: l.height || 0, t: l.height ? `${l.height}p` : `جودة ${i + 1}` }))
+        .sort((a, b) => b.h - a.h);
+      items.unshift({ v: -1, t: 'تلقائي' });
+      vcMenu.innerHTML = items.map(it => `<button data-v="${it.v}" class="${it.v === selectedLevel ? 'sel' : ''}">${it.t}</button>`).join('');
+      const cur = items.find(it => it.v === selectedLevel);
+      vcQBtn.textContent = cur ? cur.t : 'تلقائي';
     }
 
-    function populateQualityOptions(levels) {
-      resetQualityOptions();
-      if (!levels || levels.length <= 1) return;
-
-      const seen = new Set();
-      levels.forEach((lvl, index) => {
-        const label = lvl.height ? `${lvl.height}p` : `جودة ${index + 1}`;
-        if (!seen.has(`${index}-${label}`)) {
-          seen.add(`${index}-${label}`);
-          const opt = document.createElement('option');
-          opt.value = String(index);
-          opt.textContent = label;
-          qualitySelect.appendChild(opt);
-        }
-      });
-    }
+    function resetQualityOptions() { qualityLevels = []; selectedLevel = -1; renderQualityMenu(); }
+    function populateQualityOptions(levels) { qualityLevels = levels || []; selectedLevel = -1; renderQualityMenu(); }
 
     function changeQuality(levelIndex) {
-      if (!hls) return;
       const idx = parseInt(levelIndex, 10);
-      hls.currentLevel = idx;
-      hls.nextLevel = idx;
+      selectedLevel = idx;
+      if (hls) { hls.currentLevel = idx; hls.nextLevel = idx; }
+      renderQualityMenu();
     }
+
+    vcQBtn.addEventListener('click', () => vcMenu.classList.toggle('open'));
+    vcMenu.addEventListener('click', e => {
+      const b = e.target.closest('button');
+      if (!b) return;
+      changeQuality(b.dataset.v);
+      vcMenu.classList.remove('open');
+    });
+
+    /* ===== ملء الشاشة ===== */
+    function setFsIcon(active) { fullscreenBtn.innerHTML = ico(active ? 'shrink' : 'expand'); }
 
     async function toggleFullscreen() {
       const fsElement = document.fullscreenElement || document.webkitFullscreenElement;
       const isPseudoFs = playerWrapper.classList.contains('pseudo-fullscreen');
-
       try {
         if (fsElement) {
           if (document.exitFullscreen) await document.exitFullscreen();
@@ -987,110 +971,98 @@
           playerWrapper.classList.remove('pseudo-fullscreen');
           return;
         }
+        if (isPseudoFs) { playerWrapper.classList.remove('pseudo-fullscreen'); setFsIcon(false); return; }
 
-        if (isPseudoFs) {
-          playerWrapper.classList.remove('pseudo-fullscreen');
-          fullscreenBtn.textContent = '⛶';
-          return;
-        }
-
-        if (playerWrapper.requestFullscreen) {
-          await playerWrapper.requestFullscreen();
-        } else if (playerWrapper.webkitRequestFullscreen) {
-          await playerWrapper.webkitRequestFullscreen();
-        } else if (video.requestFullscreen) {
-          await video.requestFullscreen();
-        } else if (video.webkitEnterFullscreen) {
-          video.webkitEnterFullscreen();
-        } else {
-          playerWrapper.classList.add('pseudo-fullscreen');
-          fullscreenBtn.textContent = '✕⤢';
-        }
+        if (playerWrapper.requestFullscreen) await playerWrapper.requestFullscreen();
+        else if (playerWrapper.webkitRequestFullscreen) await playerWrapper.webkitRequestFullscreen();
+        else if (video.requestFullscreen) await video.requestFullscreen();
+        else if (video.webkitEnterFullscreen) video.webkitEnterFullscreen();
+        else { playerWrapper.classList.add('pseudo-fullscreen'); setFsIcon(true); }
       } catch (err) {
         playerWrapper.classList.toggle('pseudo-fullscreen');
-        const active = playerWrapper.classList.contains('pseudo-fullscreen');
-        fullscreenBtn.textContent = active ? '✕⤢' : '⛶';
+        setFsIcon(playerWrapper.classList.contains('pseudo-fullscreen'));
       }
     }
 
-    document.addEventListener('fullscreenchange', () => {
-      const isFs = Boolean(document.fullscreenElement || document.webkitFullscreenElement);
-      fullscreenBtn.textContent = isFs ? '✕⤢' : '⛶';
-    });
+    ['fullscreenchange', 'webkitfullscreenchange'].forEach(ev =>
+      document.addEventListener(ev, () => setFsIcon(Boolean(document.fullscreenElement || document.webkitFullscreenElement)))
+    );
 
+    /* ===== البث ===== */
     function destroyStream() {
-      if (hls) {
-        hls.stopLoad();
-        hls.detachMedia();
-        hls.destroy();
-        hls = null;
-      }
+      if (hls) { hls.stopLoad(); hls.detachMedia(); hls.destroy(); hls = null; }
       resetQualityOptions();
       video.removeAttribute('src');
       video.load();
     }
 
-    function setPlayingStatus() {
-      statusMsg.innerHTML = `<span class="dot"></span><span>البث يعمل</span>`;
-      statusMsg.style.color = '#10b981';
+    function setLoader(on) {
+      vcLoader.classList.toggle('on', on);
+      vc.classList.toggle('loading', on);
+    }
+
+    function setStatus(kind, text) {
+      if (kind === 'bad' || kind === 'warn') setLoader(false);
+      const colors = { ok: 'var(--ok)', warn: 'var(--warn)', bad: 'var(--bad)', info: 'var(--cyan)' };
+      statusMsg.style.color = colors[kind] || 'var(--muted)';
+      let lead = '';
+      if (kind === 'ok') lead = '<span class="dot"></span>';
+      else if (kind === 'warn') lead = ico('pause');
+      else if (kind === 'bad') lead = ico('alert');
+      statusMsg.innerHTML = `${lead}<span>${text}</span>`;
+      retryBtn.classList.toggle('on', kind === 'bad');
     }
 
     function initStream(url, autoPlay = true) {
       resetQualityOptions();
+      setLoader(true);
 
-      if (Hls.isSupported()) {
-        if (hls) {
-          hls.stopLoad();
-          hls.detachMedia();
-          hls.destroy();
-        }
-        hls = new Hls({
-          maxBufferLength: 10,
-          maxMaxBufferLength: 15
-        });
+      if (window.Hls && Hls.isSupported()) {
+        if (hls) { hls.stopLoad(); hls.detachMedia(); hls.destroy(); }
+        hls = new Hls({ maxBufferLength: 10, maxMaxBufferLength: 15 });
         hls.loadSource(url);
         hls.attachMedia(video);
 
         hls.on(Hls.Events.MANIFEST_PARSED, (_, data) => {
           populateQualityOptions(data.levels || hls.levels);
-          if (autoPlay) {
-            video.play().catch(() => {});
-            setPlayingStatus();
-          }
+          if (autoPlay) { video.play().catch(() => {}); setStatus('ok', 'البث يعمل'); }
         });
 
         hls.on(Hls.Events.ERROR, (_, data) => {
           if (data.fatal) {
-            statusMsg.innerHTML = `<span class="svg-icon">${svgIcons.alert}</span><span>تعذر تشغيل البث (القناة متوقفة حالياً من المصدر)</span>`;
-            statusMsg.style.color = '#ef4444';
+            setStatus('bad', 'تعذر تشغيل البث (القناة متوقفة حالياً من المصدر)');
           }
         });
       } else if (video.canPlayType('application/vnd.apple.mpegurl')) {
         video.src = url;
-        if (autoPlay) {
-          video.play().catch(() => {});
-          setPlayingStatus();
-        }
+        if (autoPlay) { video.play().catch(() => {}); setStatus('ok', 'البث يعمل'); }
       } else {
-        statusMsg.textContent = 'المتصفح لا يدعم تشغيل بث HLS.';
+        setStatus('bad', 'المتصفح لا يدعم تشغيل بث HLS.');
       }
     }
 
-    function playChannel(url, name) {
-      if (!url) return;
-      currentPlayingUrl = url;
-      currentPlayingName = name;
-      isPausedByUser = false;
+    function playChannel(ch) {
+      if (!ch || !ch.url) return;
+      currentPlayingUrl = ch.url;
+      currentPlayingName = ch.name;
       isResuming = false;
+      hero.classList.add('hidden');
       playerWrapper.classList.add('active');
-      currentChannelTitle.innerHTML = `<span class="svg-icon" style="color:#38bdf8">${svgIcons.tv}</span><span>${name}</span>`;
+      currentChannelTitle.textContent = ch.name;
+      vcTitle.textContent = ch.name;
+      npLogo.src = ch.logo;
+      npLogo.onerror = () => { npLogo.onerror = null; npLogo.src = fallbackLogo; };
       syncPlayerFavoriteButton();
-      statusMsg.textContent = 'جاري الاتصال بالبث...';
-      statusMsg.style.color = '#38bdf8';
-      renderChannels();
-
+      setStatus('info', 'جاري الاتصال بالبث...');
+      renderChannels(false);
       window.scrollTo({ top: 0, behavior: 'smooth' });
-      initStream(url, true);
+      initStream(ch.url, true);
+    }
+
+    function retryStream() {
+      if (!currentPlayingUrl) return;
+      setStatus('info', 'جاري إعادة الاتصال...');
+      initStream(currentPlayingUrl, true);
     }
 
     async function closePlayer() {
@@ -1102,34 +1074,31 @@
         } catch (_) {}
       }
       playerWrapper.classList.remove('pseudo-fullscreen');
-      fullscreenBtn.textContent = '⛶';
-      isPausedByUser = false;
+      setFsIcon(false);
       isResuming = false;
       currentPlayingUrl = '';
       currentPlayingName = '';
       syncPlayerFavoriteButton();
       destroyStream();
+      setLoader(false);
       playerWrapper.classList.remove('active');
+      hero.classList.remove('hidden');
       currentChannelTitle.textContent = 'اختر قناة';
       statusMsg.textContent = 'تم إغلاق المشغل';
-      renderChannels();
+      retryBtn.classList.remove('on');
+      renderChannels(false);
     }
 
     video.addEventListener('pause', () => {
       if (!currentPlayingUrl) return;
-      isPausedByUser = true;
-      if (hls) {
-        hls.stopLoad();
-      }
-      statusMsg.innerHTML = `<span class="svg-icon">${svgIcons.pause}</span><span>متوقف مؤقتاً (لا يتم استهلاك بيانات)</span>`;
-      statusMsg.style.color = '#facc15';
+      if (hls) hls.stopLoad();
+      setStatus('warn', 'متوقف مؤقتاً (لا يتم استهلاك بيانات)');
     });
 
     video.addEventListener('play', () => {
       if (!currentPlayingUrl || isResuming) return;
-      isPausedByUser = false;
       isResuming = true;
-      setPlayingStatus();
+      setStatus('ok', 'البث يعمل');
 
       if (hls) {
         hls.startLoad(-1);
@@ -1138,18 +1107,81 @@
         }
       }
 
-      const playPromise = video.play();
-      if (playPromise && typeof playPromise.catch === 'function') {
-        playPromise.catch(() => {
-          video.addEventListener('canplay', () => {
-            video.play().catch(() => {});
-          }, { once: true });
-        });
+      const p = video.play();
+      if (p && typeof p.catch === 'function') {
+        p.catch(() => { video.addEventListener('canplay', () => { video.play().catch(() => {}); }, { once: true }); });
       }
+      setTimeout(() => { isResuming = false; }, 250);
+    });
 
-      setTimeout(() => {
-        isResuming = false;
-      }, 250);
+    /* ===== أزرار المشغل المخصص ===== */
+    vcMute.innerHTML = ico('vol');
+    vcPlay.innerHTML = ico('play');
+    vcCenter.innerHTML = ico('play');
+
+    let hideTimer = null;
+    function showControls() {
+      vc.classList.add('show');
+      clearTimeout(hideTimer);
+      if (!video.paused) {
+        hideTimer = setTimeout(() => { vc.classList.remove('show'); vcMenu.classList.remove('open'); }, 3200);
+      }
+    }
+    function togglePlay() { if (video.paused) video.play().catch(() => {}); else video.pause(); }
+    function toggleMute() { video.muted = !video.muted; if (!video.muted && video.volume === 0) video.volume = 0.6; }
+
+    function syncPlayIcons() {
+      const paused = video.paused;
+      vc.classList.toggle('paused', paused);
+      vcPlay.innerHTML = ico(paused ? 'play' : 'pause');
+      vcCenter.innerHTML = ico('play');
+      showControls();
+    }
+    function syncVolume() {
+      const v = video.muted ? 0 : video.volume;
+      vcMute.innerHTML = ico(v === 0 ? 'mute' : 'vol');
+      vcVol.value = v;
+      vcVol.style.setProperty('--v', Math.round(v * 100) + '%');
+    }
+
+    let pointerWasShown = true;
+    vc.addEventListener('pointerdown', () => { pointerWasShown = vc.classList.contains('show') || video.paused; });
+    vc.addEventListener('click', e => {
+      if (e.target.closest('.vc-bar')) return;
+      vcMenu.classList.remove('open');
+      if (!pointerWasShown) { showControls(); return; }
+      togglePlay();
+    });
+    ['mousemove', 'touchstart'].forEach(ev => vc.addEventListener(ev, showControls, { passive: true }));
+
+    vcPlay.addEventListener('click', togglePlay);
+    vcMute.addEventListener('click', toggleMute);
+    vcVol.addEventListener('input', () => { video.muted = false; video.volume = parseFloat(vcVol.value); });
+    $('vc-golive').addEventListener('click', () => {
+      if (hls && typeof hls.liveSyncPosition === 'number' && !Number.isNaN(hls.liveSyncPosition)) video.currentTime = hls.liveSyncPosition;
+      if (video.paused) video.play().catch(() => {});
+      toast('أنت الآن على البث المباشر');
+    });
+    fullscreenBtn.addEventListener('click', toggleFullscreen);
+
+    video.addEventListener('play', syncPlayIcons);
+    video.addEventListener('pause', syncPlayIcons);
+    video.addEventListener('volumechange', syncVolume);
+    video.addEventListener('waiting', () => { if (currentPlayingUrl && !video.paused) setLoader(true); });
+    ['playing', 'canplay', 'loadeddata'].forEach(ev => video.addEventListener(ev, () => setLoader(false)));
+    syncVolume();
+
+    /* ===== اختصارات لوحة المفاتيح ===== */
+    document.addEventListener('keydown', e => {
+      const typing = /^(INPUT|SELECT|TEXTAREA)$/.test(document.activeElement.tagName);
+      if (e.key === '/' && !typing) { e.preventDefault(); searchInput.focus(); }
+      else if (currentPlayingUrl && !typing && e.key.toLowerCase() === 'f') toggleFullscreen();
+      else if (currentPlayingUrl && !typing && e.key.toLowerCase() === 'm') toggleMute();
+      else if (e.key === ' ' && currentPlayingUrl && !typing && document.activeElement.tagName !== 'BUTTON' && !document.activeElement.classList.contains('channel-card')) { e.preventDefault(); togglePlay(); }
+      else if (e.key === 'Escape') {
+        if (document.activeElement === searchInput) searchInput.blur();
+        else if (currentPlayingUrl && !document.fullscreenElement) closePlayer();
+      }
     });
   </script>
 </body>
