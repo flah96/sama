@@ -46,24 +46,24 @@ button,select{font:inherit;color:inherit}
   border-bottom:1px solid var(--line);
 }
 .hdr-in{
-  max-width:1280px;margin:0 auto;padding:12px 14px;
+  max-width:1120px;margin:0 auto;padding:12px 14px;
   display:grid;gap:10px;
 }
-.hdr-top{
-  display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
-}
-.brand{display:flex;align-items:center;gap:12px}
 
-/* اسم الموقع أكبر وبراق مع سحابة متحركة تمطر وتبرق */
+/* الصف العلوي: الاسم في أقصى اليمين والتاريخ في أقصى اليسار على نفس الصف */
+.brand{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  flex-wrap:nowrap;min-width:0;
+}
 .logo-wrap{
   position:relative;
   display:inline-flex;align-items:center;gap:8px;
-  padding:4px 8px;
+  padding:4px 4px;flex:0 0 auto;
 }
 .logo{
   font-family:var(--f-disp);
   font-weight:700;
-  font-size:40px;
+  font-size:48px;
   line-height:1;
   direction:ltr;
   letter-spacing:.6px;
@@ -72,7 +72,7 @@ button,select{font:inherit;color:inherit}
   -webkit-background-clip:text;
   background-clip:text;
   color:transparent;
-  filter:drop-shadow(0 0 12px rgba(77,226,255,.55)) drop-shadow(0 0 24px rgba(46,196,220,.28));
+  filter:drop-shadow(0 0 14px rgba(77,226,255,.6)) drop-shadow(0 0 26px rgba(46,196,220,.32));
   animation:shine 4.2s linear infinite;
 }
 @keyframes shine{
@@ -80,7 +80,7 @@ button,select{font:inherit;color:inherit}
   100%{background-position:220% center}
 }
 .storm-cloud{
-  width:46px;height:38px;
+  width:52px;height:auto;
   overflow:visible;
   flex:0 0 auto;
   filter:drop-shadow(0 0 8px rgba(120,215,255,.35));
@@ -94,18 +94,35 @@ button,select{font:inherit;color:inherit}
 @keyframes flashBolt{0%,70%,100%{opacity:0}74%{opacity:1}79%{opacity:.2}84%{opacity:1}}
 @keyframes rainFall{0%{transform:translate(0,0);opacity:0}20%{opacity:.95}100%{transform:translate(-4px,11px);opacity:0}}
 
+.hdr-date{
+  text-align:left;
+  min-width:0;
+  flex:0 1 auto;
+}
+#date-ar{
+  font-size:13.5px;
+  font-weight:600;
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+}
 .sub{font-size:12px;color:var(--mute)}
-.actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+
+.hdr-sub-row{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;
+  direction:ltr;
+}
+.hdr-status-left{
+  display:flex;align-items:center;gap:8px;flex-wrap:wrap;
+  direction:rtl;font-size:12px;color:var(--mute);
+}
+.actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap;direction:rtl}
 .btn{
   border:1px solid var(--line);background:var(--glass-2);
   border-radius:999px;padding:7px 13px;font-size:13px;font-weight:600;
   cursor:pointer;display:inline-flex;align-items:center;gap:6px;
 }
 .btn.primary{background:var(--accent);color:var(--accent-ink);border-color:transparent}
-.hdr-meta{
-  display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;
-  font-size:12px;color:var(--mute);
-}
 .pill{
   display:inline-flex;align-items:center;gap:6px;
   padding:2px 9px;border-radius:999px;background:rgba(255,255,255,.08);color:var(--ink);
@@ -113,35 +130,8 @@ button,select{font:inherit;color:inherit}
 .pill i{width:7px;height:7px;border-radius:50%;background:var(--good)}
 .pill.est i{background:var(--warn)}
 
-/* تخطيط رئيسي: مواقيت الصلاة دائماً على اليسار */
-.layout{
-  max-width:1280px;margin:0 auto;padding:14px;
-  display:grid;gap:14px;
-  grid-template-columns:minmax(0,1fr) minmax(270px,330px);
-  grid-template-areas:"main prayers";
-  align-items:start;
-}
-.wrap{grid-area:main;display:grid;gap:14px;min-width:0}
-.prayers-rail{
-  grid-area:prayers;
-  position:sticky;top:116px;
-  display:grid;gap:12px;min-width:0;
-}
-
-/* على الشاشات الصغيرة والمتوسطة نُبقي عمود الصلاة على اليسار أيضاً */
-@media (max-width:820px){
-  .layout{
-    grid-template-columns:minmax(0,1fr) minmax(136px,42vw);
-    gap:10px;padding:10px;
-  }
-  .prayers-rail{top:124px;padding:10px}
-  .wrap{gap:10px}
-  .card{padding:11px;border-radius:14px}
-  .temp{font-size:34px}
-  .logo{font-size:30px}
-  .storm-cloud{width:36px;height:30px}
-}
-
+/* حاوية رئيسية */
+.wrap{max-width:1120px;margin:0 auto;padding:14px;display:grid;gap:14px}
 .card{
   background:var(--glass);
   backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
@@ -150,24 +140,10 @@ button,select{font:inherit;color:inherit}
 }
 .card h2{font-family:var(--f-disp);font-size:18px;margin:0 0 10px}
 
-/* لوحة مواقيت الصلاة الدائمة على اليسار */
-.city-list{display:flex;flex-wrap:wrap;gap:5px}
-.c-btn{
-  border:1px solid var(--line);background:rgba(255,255,255,.05);
-  border-radius:999px;padding:4px 9px;font-size:11.5px;cursor:pointer;
-}
-.c-btn[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:transparent;font-weight:700}
-.pr-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
-.pr-box{background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:11px;padding:8px 6px;text-align:center}
-.pr-box span{display:block;font-size:11px;color:var(--mute)}
-.pr-box b{font-size:14.5px}
-.pr-box.next{background:var(--accent);color:var(--accent-ink);border-color:transparent}
-.pr-box.next span{color:inherit;opacity:.85}
-
 /* بطاقة واحدة لاختيار مدينة الطقس */
 .picker{display:grid;gap:10px}
-@media (min-width:960px){
-  .picker{grid-template-columns:1fr 280px;align-items:center}
+@media (min-width:700px){
+  .picker{grid-template-columns:1fr 300px;align-items:center}
 }
 .picker-title{font-family:var(--f-disp);font-size:20px;font-weight:700}
 .badge{
@@ -175,23 +151,51 @@ button,select{font:inherit;color:inherit}
   background:var(--sun);color:#1b1200;font-family:var(--f-body);font-size:11px;font-weight:700;
 }
 select.city-sel{
-  width:100%;padding:10px 12px;border-radius:12px;
-  border:1px solid var(--line);background:var(--glass-2);font-size:14px;font-weight:600;
+  width:100%;padding:11px 14px;border-radius:12px;
+  border:1px solid var(--line);background:var(--glass-2);font-size:15px;font-weight:600;
 }
 
+/* نافذة مواقيت الصلاة عند الطلب */
+.modal-backdrop{
+  position:fixed;inset:0;z-index:50;
+  background:rgba(2,9,14,.72);backdrop-filter:blur(6px);
+  display:grid;place-items:center;padding:14px;
+}
+.modal-backdrop[hidden]{display:none}
+.modal{
+  width:min(760px,100%);max-height:88vh;overflow:auto;
+  background:var(--glass-2);border:1px solid var(--line);border-radius:18px;padding:16px;
+  display:grid;gap:12px;
+}
+.modal-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.city-list{display:flex;flex-wrap:wrap;gap:7px}
+.c-btn{
+  border:1px solid var(--line);background:rgba(255,255,255,.05);
+  border-radius:999px;padding:6px 12px;font-size:13px;cursor:pointer;
+}
+.c-btn[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:transparent;font-weight:700}
+.pr-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+@media (min-width:600px){.pr-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.pr-box{background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:12px;padding:10px;text-align:center}
+.pr-box span{display:block;font-size:12px;color:var(--mute)}
+.pr-box b{font-size:18px}
+.pr-box.next{background:var(--accent);color:var(--accent-ink);border-color:transparent}
+.pr-box.next span{color:inherit;opacity:.85}
+
 /* الطقس الحالي بدون أشرطة أفقية ملونة */
-.now-top{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.now-top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:12px}
 .temp{font-size:48px;font-weight:700;line-height:1;direction:ltr}
 .stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-@media (min-width:1020px){.stats{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (min-width:640px){.stats{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (min-width:960px){.stats{grid-template-columns:repeat(6,minmax(0,1fr))}}
 .st{background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:12px;padding:10px;min-width:0}
 .st span{display:block;font-size:12px;color:var(--mute)}
-.st b{font-size:16.5px;display:block;margin-top:3px}
+.st b{font-size:17px;display:block;margin-top:3px}
 
 /* الساعات */
 .hours{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;scrollbar-width:thin}
 .hr{
-  flex:0 0 74px;background:rgba(255,255,255,.05);border:1px solid var(--line);
+  flex:0 0 76px;background:rgba(255,255,255,.05);border:1px solid var(--line);
   border-radius:12px;padding:8px 6px;text-align:center;font-size:12px;display:grid;gap:3px;
 }
 .hr.cur{border-color:var(--accent)}
@@ -199,14 +203,14 @@ select.city-sel{
 
 /* اليوم والأسبوع */
 .two{display:grid;gap:14px}
-@media (min-width:1060px){.two{grid-template-columns:1fr 1.2fr}}
+@media (min-width:900px){.two{grid-template-columns:1fr 1.2fr}}
 .today-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .day-row{
-  display:grid;grid-template-columns:68px 1fr auto;gap:8px;align-items:center;
+  display:grid;grid-template-columns:76px 1fr auto;gap:8px;align-items:center;
   padding:8px 4px;border-bottom:1px solid var(--line);font-size:13px;
 }
 .day-row:last-child{border-bottom:0}
-.rng{display:grid;grid-template-columns:30px 1fr 30px;gap:6px;align-items:center;direction:ltr;font-size:12px}
+.rng{display:grid;grid-template-columns:32px 1fr 32px;gap:6px;align-items:center;direction:ltr;font-size:12px}
 .tr{height:7px;border-radius:999px;background:rgba(255,255,255,.1);position:relative;overflow:hidden}
 .tr i{position:absolute;top:0;bottom:0;border-radius:999px;background:linear-gradient(90deg,var(--accent),var(--sun))}
 
@@ -221,74 +225,75 @@ select.city-sel{
 
 <header class="hdr">
   <div class="hdr-in">
-    <div class="hdr-top">
-      <div class="brand">
-        <div class="logo-wrap">
-          <div class="logo">sama</div>
-          <svg class="storm-cloud" viewBox="0 0 48 40" aria-hidden="true">
-            <g class="cloud-body">
-              <path d="M12 24h24a7.5 7.5 0 0 0 .8-14.96A10.5 10.5 0 0 0 16.4 7.5 8.5 8.5 0 0 0 12 24z" fill="#cbeeff" fill-opacity=".92"/>
-              <path d="M10 21h27" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round" opacity=".55"/>
-            </g>
-            <polygon class="bolt" points="23,21 19,29 23.5,29 21.5,37 29.5,27 25,27" fill="#ffe066"/>
-            <line class="drop" x1="15" y1="26" x2="12" y2="33" stroke="#6ce5ff" stroke-width="2" stroke-linecap="round"/>
-            <line class="drop d2" x1="33" y1="26" x2="30" y2="33" stroke="#6ce5ff" stroke-width="2" stroke-linecap="round"/>
-            <line class="drop d3" x1="38" y1="25" x2="35" y2="32" stroke="#6ce5ff" stroke-width="1.8" stroke-linecap="round"/>
-          </svg>
-        </div>
-        <div>
-          <div id="date-ar" style="font-size:13px;font-weight:600">—</div>
-          <div class="sub" id="date-hj"></div>
-        </div>
+    <div class="brand">
+      <div class="logo-wrap">
+        <div class="logo">sama</div>
+        <svg class="storm-cloud" viewBox="0 0 48 40" aria-hidden="true">
+          <g class="cloud-body">
+            <path d="M12 24h24a7.5 7.5 0 0 0 .8-14.96A10.5 10.5 0 0 0 16.4 7.5 8.5 8.5 0 0 0 12 24z" fill="#cbeeff" fill-opacity=".92"/>
+            <path d="M10 21h27" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round" opacity=".55"/>
+          </g>
+          <polygon class="bolt" points="23,21 19,29 23.5,29 21.5,37 29.5,27 25,27" fill="#ffe066"/>
+          <line class="drop" x1="15" y1="26" x2="12" y2="33" stroke="#6ce5ff" stroke-width="2" stroke-linecap="round"/>
+          <line class="drop d2" x1="33" y1="26" x2="30" y2="33" stroke="#6ce5ff" stroke-width="2" stroke-linecap="round"/>
+          <line class="drop d3" x1="38" y1="25" x2="35" y2="32" stroke="#6ce5ff" stroke-width="1.8" stroke-linecap="round"/>
+        </svg>
       </div>
-      <div class="actions">
-        <button class="btn primary" id="focus-prayers" type="button">مواقيت الصلاة</button>
+      <div class="hdr-date">
+        <div id="date-ar">—</div>
+        <div class="sub" id="date-hj"></div>
       </div>
     </div>
-    <div class="hdr-meta">
-      <span class="pill" id="pill"><i></i><span id="pill-txt">جارٍ التحميل</span></span>
-      <span id="status-note"></span>
+    <div class="hdr-sub-row">
+      <div class="actions">
+        <button class="btn primary" id="open-prayers" type="button">مواقيت الصلاة</button>
+      </div>
+      <div class="hdr-status-left">
+        <span class="pill" id="pill"><i></i><span id="pill-txt">جارٍ التحميل</span></span>
+        <span id="status-note"></span>
+      </div>
     </div>
   </div>
 </header>
 
-<div class="layout">
-  <main class="wrap">
-    <section class="card picker" aria-label="اختيار المدينة">
-      <div>
-        <div class="sub">المدينة المختارة للطقس</div>
-        <div class="picker-title" id="picker-title">الخرطوم <span class="badge">العاصمة</span></div>
-      </div>
-      <select class="city-sel" id="city-select" aria-label="اختر مدينة الطقس"></select>
-    </section>
-
-    <section class="card" id="now" aria-live="polite"></section>
-
-    <section class="card">
-      <h2>الساعات القادمة</h2>
-      <div class="hours" id="hours"></div>
-    </section>
-
-    <div class="two">
-      <section class="card"><h2>اليوم</h2><div class="today-grid" id="today"></div></section>
-      <section class="card"><h2>الأسبوع</h2><div id="week"></div></section>
-    </div>
-
-    <section class="card">
-      <h2>أخبار الطقس</h2>
-      <div class="news" id="news"></div>
-    </section>
-  </main>
-
-  <!-- مواقيت الصلاة دائماً على اليسار -->
-  <aside class="card prayers-rail" id="prayers-rail" aria-label="مواقيت الصلاة">
+<main class="wrap">
+  <section class="card picker" aria-label="اختيار المدينة">
     <div>
-      <h2 id="pr-title" style="margin:0">مواقيت الصلاة</h2>
-      <p id="next-prayer" class="sub" style="margin-top:4px"></p>
+      <div class="sub">المدينة المختارة للطقس</div>
+      <div class="picker-title" id="picker-title">الخرطوم <span class="badge">العاصمة</span></div>
+    </div>
+    <select class="city-sel" id="city-select" aria-label="اختر مدينة الطقس"></select>
+  </section>
+
+  <section class="card" id="now" aria-live="polite"></section>
+
+  <section class="card">
+    <h2>الساعات القادمة</h2>
+    <div class="hours" id="hours"></div>
+  </section>
+
+  <div class="two">
+    <section class="card"><h2>اليوم</h2><div class="today-grid" id="today"></div></section>
+    <section class="card"><h2>الأسبوع</h2><div id="week"></div></section>
+  </div>
+
+  <section class="card">
+    <h2>أخبار الطقس</h2>
+    <div class="news" id="news"></div>
+  </section>
+</main>
+
+<!-- نافذة اختيار المدينة لمواقيت الصلاة -->
+<div class="modal-backdrop" id="prayer-modal" hidden role="dialog" aria-modal="true" aria-labelledby="pm-title">
+  <div class="modal">
+    <div class="modal-head">
+      <h2 id="pm-title" style="margin:0">مواقيت الصلاة</h2>
+      <button class="btn" id="close-prayers" type="button">إغلاق</button>
     </div>
     <div class="city-list" id="prayer-cities"></div>
+    <p id="next-prayer" style="margin:0;font-size:14px"></p>
     <div class="pr-grid" id="prayer-grid"></div>
-  </aside>
+  </div>
 </div>
 
 <script>
@@ -432,15 +437,15 @@ function renderNews(){
   CITIES.slice(1).forEach(c=>{const g=GRID[c.id];if(g.dust>=150)items.push({s:'b',t:`غبار مرتفع في ${c.n}`,d:`${r(g.dust)} µg/m³`});else if(g.wind>=35)items.push({s:'w',t:`رياح نشطة في ${c.n}`,d:`${r(g.wind)} كم/س`})});
   $('news').innerHTML=items.slice(0,6).map(x=>`<div class="n ${x.s}"><b>${x.t}</b><span>${x.d}</span></div>`).join('');
 }
-function renderPrayersRail(){
+function renderPrayersModal(){
   const n=khNow(),c=city(PRAY_SEL),p=prayerTimes(n.y,n.m,n.d,c.lat,c.lon,2),nowH=n.H+n.M/60;
   let nx=PN.find(([k])=>k!=='sunrise'&&p[k]>nowH);
   if(!nx){const t=prayerTimes(n.y,n.m,n.d+1,c.lat,c.lon,2);nx=['fajr','الفجر',t.fajr+24]}
   else nx=[nx[0],nx[1],p[nx[0]]];
-  $('pr-title').textContent='مواقيت الصلاة — '+c.n;
+  $('pm-title').textContent='مواقيت الصلاة — '+c.n;
   $('prayer-cities').innerHTML=CITIES.map(ct=>`<button class="c-btn" type="button" data-pid="${ct.id}" aria-pressed="${ct.id===PRAY_SEL}">${ct.n}</button>`).join('');
-  $('prayer-cities').querySelectorAll('button').forEach(b=>b.onclick=()=>{PRAY_SEL=b.dataset.pid;renderPrayersRail()});
-  $('next-prayer').innerHTML=`القادمة: <b>${nx[1]}</b> ${hm(nx[2])}`;
+  $('prayer-cities').querySelectorAll('button').forEach(b=>b.onclick=()=>{PRAY_SEL=b.dataset.pid;renderPrayersModal()});
+  $('next-prayer').innerHTML=`القادمة: <b>${nx[1]}</b> الساعة <b>${hm(nx[2])}</b>`;
   $('prayer-grid').innerHTML=PN.map(([k,l])=>`<div class="pr-box${k===nx[0]?' next':''}"><span>${l}</span><b>${hm(p[k])}</b></div>`).join('');
 }
 function setStatus(){
@@ -449,8 +454,8 @@ function setStatus(){
   $('pill-txt').textContent=LIVE?'بيانات حية':'عرض تقديري';
   $('status-note').textContent=LIVE?`Open-Meteo & CAMS · ${String(n.H).padStart(2,'0')}:${String(n.M).padStart(2,'0')}`:'تعذر الاتصال الحي؛ متوسطات مناخية';
 }
-function paint(){renderPicker();renderNow();renderHours();renderToday();renderWeek();renderNews();renderPrayersRail();setStatus()}
-async function selectCity(id){SEL=id;PRAY_SEL=id;renderPicker();try{DATA=LIVE?await liveCity(city(id)):estCity(city(id))}catch{DATA=estCity(city(id))}paint()}
+function paint(){renderPicker();renderNow();renderHours();renderToday();renderWeek();renderNews();setStatus()}
+async function selectCity(id){SEL=id;renderPicker();try{DATA=LIVE?await liveCity(city(id)):estCity(city(id))}catch{DATA=estCity(city(id))}paint()}
 async function init(){
   $('city-select').innerHTML=CITIES.map((c,i)=>`<option value="${c.id}">${c.n}${i===0?' (العاصمة)':''}</option>`).join('');
   renderDate();
@@ -459,7 +464,9 @@ async function init(){
   paint();
 }
 $('city-select').onchange=e=>selectCity(e.target.value);
-$('focus-prayers').onclick=()=>$('prayers-rail').scrollIntoView({behavior:'smooth',block:'nearest'});
+$('open-prayers').onclick=()=>{PRAY_SEL=SEL;renderPrayersModal();$('prayer-modal').hidden=false};
+$('close-prayers').onclick=()=>{$('prayer-modal').hidden=true};
+$('prayer-modal').onclick=e=>{if(e.target===$('prayer-modal'))$('prayer-modal').hidden=true};
 init();
 </script>
 </body>
