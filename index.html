@@ -117,13 +117,11 @@ button,select{font:inherit;color:inherit}
   display:flex;align-items:center;gap:8px;flex-wrap:wrap;
   direction:rtl;font-size:12px;color:var(--mute);
 }
-.actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap;direction:rtl}
 .btn{
   border:1px solid var(--line);background:var(--glass-2);
   border-radius:999px;padding:7px 13px;font-size:13px;font-weight:600;
   cursor:pointer;display:inline-flex;align-items:center;gap:6px;
 }
-.btn.primary{background:var(--accent);color:var(--accent-ink);border-color:transparent}
 .pill{
   display:inline-flex;align-items:center;gap:6px;
   padding:2px 9px;border-radius:999px;background:rgba(255,255,255,.08);color:var(--ink);
@@ -139,7 +137,7 @@ button,select{font:inherit;color:inherit}
   border:1px solid var(--line);border-radius:16px;padding:14px;
   min-width:0;
 }
-.card h2,.modal h2{
+.card h2{
   font-family:var(--f-card);
   font-size:19px;
   font-weight:700;
@@ -156,13 +154,16 @@ button,select{font:inherit;color:inherit}
   border-color:rgba(130,210,235,.28);
 }
 .welcome-head{
-  display:flex;align-items:flex-start;justify-content:space-between;gap:12px;
+  display:flex;align-items:flex-start;justify-content:space-between;gap:10px;
 }
 .welcome h2{
   font-family:var(--f-card);
   font-size:21px;
   font-weight:800;
   margin:0;
+}
+.welcome-actions{
+  display:flex;align-items:center;gap:8px;flex:0 0 auto;
 }
 .welcome p{
   margin:0;
@@ -186,6 +187,20 @@ button,select{font:inherit;color:inherit}
   border-radius:999px;padding:4px 10px;font-size:12px;cursor:pointer;flex:0 0 auto;
 }
 
+/* زر صوت الخلفية داخل البطاقة الترحيبية */
+.sound-toggle{
+  width:34px;height:34px;border-radius:50%;
+  border:1px solid var(--line);
+  background:rgba(16,42,59,.92);
+  color:var(--accent);
+  display:inline-flex;align-items:center;justify-content:center;
+  cursor:pointer;flex:0 0 auto;
+}
+.sound-toggle.muted{
+  color:var(--mute);
+  opacity:.8;
+}
+
 /* بطاقة واحدة لاختيار مدينة الطقس */
 .picker{display:grid;gap:10px}
 @media (min-width:700px){
@@ -200,33 +215,6 @@ select.city-sel{
   width:100%;padding:11px 14px;border-radius:12px;
   border:1px solid var(--line);background:var(--glass-2);font-size:15px;font-weight:600;
 }
-
-/* نافذة مواقيت الصلاة عند الطلب */
-.modal-backdrop{
-  position:fixed;inset:0;z-index:50;
-  background:rgba(2,9,14,.72);backdrop-filter:blur(6px);
-  display:grid;place-items:center;padding:14px;
-}
-.modal-backdrop[hidden]{display:none}
-.modal{
-  width:min(760px,100%);max-height:88vh;overflow:auto;
-  background:var(--glass-2);border:1px solid var(--line);border-radius:18px;padding:16px;
-  display:grid;gap:12px;
-}
-.modal-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
-.city-list{display:flex;flex-wrap:wrap;gap:7px}
-.c-btn{
-  border:1px solid var(--line);background:rgba(255,255,255,.05);
-  border-radius:999px;padding:6px 12px;font-size:13px;cursor:pointer;
-}
-.c-btn[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:transparent;font-weight:700}
-.pr-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-@media (min-width:600px){.pr-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
-.pr-box{background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:12px;padding:10px;text-align:center}
-.pr-box span{display:block;font-size:12px;color:var(--mute)}
-.pr-box b{font-size:18px}
-.pr-box.next{background:var(--accent);color:var(--accent-ink);border-color:transparent}
-.pr-box.next span{color:inherit;opacity:.85}
 
 /* الطقس الحالي بدون أشرطة أفقية ملونة */
 .now-top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:12px}
@@ -291,9 +279,6 @@ select.city-sel{
       </div>
     </div>
     <div class="hdr-sub-row">
-      <div class="actions">
-        <button class="btn primary" id="open-prayers" type="button">مواقيت الصلاة</button>
-      </div>
       <div class="hdr-status-left">
         <span class="pill" id="pill"><i></i><span id="pill-txt">جارٍ التحميل</span></span>
         <span id="status-note"></span>
@@ -306,13 +291,22 @@ select.city-sel{
   <section class="card welcome" id="welcome-card" aria-label="عن الموقع">
     <div class="welcome-head">
       <h2>مرحباً بك في سَما (sama)</h2>
-      <button class="w-close" id="close-welcome" type="button">إخفاء</button>
+      <div class="welcome-actions">
+        <button id="soundToggleBtn" class="sound-toggle" type="button" title="تشغيل / إيقاف الصوت" aria-label="تشغيل أو إيقاف الصوت">
+          <svg id="soundIcon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+            <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+          </svg>
+        </button>
+        <button class="w-close" id="close-welcome" type="button">إخفاء</button>
+      </div>
     </div>
-    <p></p>منصة خفيفة وسريعة لمتابعة حالة الطقس والغبار والرياح في مدن السودان لحظة بلحظة، مع توقعات الساعات القادمة و عرض مواقيت الصلاة اليومية   .</p>
+    <p>منصة خفيفة وسريعة لمتابعة حالة الطقس والغبار والرياح في مدن السودان لحظة بلحظة، مع توقعات الساعات القادمة والأيام.</p>
     <div class="welcome-tags">
       <span class="w-tag">18 مدينة سودانية</span>
       <span class="w-tag">الغبار و PM10</span>
-      <span class="w-tag">مواقيت الصلاة</span>
+      <span class="w-tag">الرياح والضغط</span>
     </div>
   </section>
 
@@ -342,18 +336,7 @@ select.city-sel{
   </section>
 </main>
 
-<!-- نافذة اختيار المدينة لمواقيت الصلاة -->
-<div class="modal-backdrop" id="prayer-modal" hidden role="dialog" aria-modal="true" aria-labelledby="pm-title">
-  <div class="modal">
-    <div class="modal-head">
-      <h2 id="pm-title" style="margin:0">مواقيت الصلاة</h2>
-      <button class="btn" id="close-prayers" type="button">إغلاق</button>
-    </div>
-    <div class="city-list" id="prayer-cities"></div>
-    <p id="next-prayer" style="margin:0;font-size:14px"></p>
-    <div class="pr-grid" id="prayer-grid"></div>
-  </div>
-</div>
+<audio id="bgAudio" src="ambient.mp3" loop preload="auto"></audio>
 
 <script>
 const CITIES=[
@@ -377,22 +360,10 @@ const CITIES=[
   {id:'kadugli',n:'كادقلي',lat:11.0167,lon:29.7167,c:[31,15,24,8]}
 ];
 
-const D2R=Math.PI/180,R2D=180/Math.PI,TZ='Africa/Khartoum';
+const TZ='Africa/Khartoum';
 const $=id=>document.getElementById(id);
 const r=x=>x==null?'—':Math.round(x);
-const fixA=a=>{a%=360;return a<0?a+360:a};
-const fixH=h=>{h%=24;return h<0?h+24:h};
-function julian(y,m,d){if(m<=2){y-=1;m+=12}const A=Math.floor(y/100),B=2-A+Math.floor(A/4);return Math.floor(365.25*(y+4716))+Math.floor(30.6001*(m+1))+d+B-1524.5}
-function sunPos(jd){const D=jd-2451545,g=fixA(357.529+0.98560028*D),q=fixA(280.459+0.98564736*D),L=fixA(q+1.915*Math.sin(g*D2R)+.02*Math.sin(2*g*D2R)),e=23.439-.00000036*D,RA=fixH(Math.atan2(Math.cos(e*D2R)*Math.sin(L*D2R),Math.cos(L*D2R))*R2D/15);return{decl:Math.asin(Math.sin(e*D2R)*Math.sin(L*D2R))*R2D,eqt:q/15-RA}}
-function prayerTimes(y,m,d,lat,lon,tz=2){
-  const jd=julian(y,m,d)-lon/360,sp=sunPos(jd+.5),dec=sp.decl,noon=12+tz-lon/15-sp.eqt;
-  const T=ang=>Math.acos(Math.max(-1,Math.min(1,(-Math.sin(ang*D2R)-Math.sin(dec*D2R)*Math.sin(lat*D2R))/(Math.cos(dec*D2R)*Math.cos(lat*D2R)))))*R2D/15;
-  const asrAlt=Math.atan(1/(1+Math.tan(Math.abs(lat-dec)*D2R)));
-  const asrT=Math.acos(Math.max(-1,Math.min(1,(Math.sin(asrAlt)-Math.sin(dec*D2R)*Math.sin(lat*D2R))/(Math.cos(dec*D2R)*Math.cos(lat*D2R)))))*R2D/15;
-  return{fajr:noon-T(19.5),sunrise:noon-T(.833),dhuhr:noon,asr:noon+asrT,maghrib:noon+T(.833),isha:noon+T(17.5)};
-}
-const PN=[['fajr','الفجر'],['sunrise','الشروق'],['dhuhr','الظهر'],['asr','العصر'],['maghrib','المغرب'],['isha','العشاء']];
-const hm=h=>{let m=Math.round(h*60);m=((m%1440)+1440)%1440;const H=Math.floor(m/60),M=m%60;return `${(H%12)||12}:${String(M).padStart(2,'0')} ${H>=12?'م':'ص'}`};
+const hm12=H=>`${(H%12)||12} ${H>=12?'م':'ص'}`;
 function khNow(){
   const p=Object.fromEntries(new Intl.DateTimeFormat('en-GB',{timeZone:TZ,year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(new Date()).map(x=>[x.type,x.value]));
   return{y:+p.year,m:+p.month,d:+p.day,H:+p.hour,M:+p.minute,hourStr:`${p.year}-${p.month}-${p.day}T${p.hour}:00`};
@@ -402,7 +373,7 @@ const dirName=d=>d==null?'—':DIRS[Math.round(d/45)%8];
 const KLBL={sun:'صافٍ',moon:'صافٍ',partly:'غائم جزئياً',cloud:'غائم',rain:'أمطار',storm:'عواصف رعدية',fog:'ضباب',dust:'غبار وأتربة'};
 const kindOf=(code,dust,day)=>dust>=150?'dust':code>=95?'storm':code>=51?'rain':(code===45||code===48)?'fog':code===3?'cloud':(code===1||code===2)?(day?'partly':'cloud'):(day?'sun':'moon');
 
-let SEL='khartoum',PRAY_SEL='khartoum',DATA=null,GRID=null,LIVE=false;
+let SEL='khartoum',DATA=null,GRID=null,LIVE=false;
 const city=id=>CITIES.find(c=>c.id===id)||CITIES[0];
 
 async function getJSON(url){
@@ -478,12 +449,12 @@ function renderNow(){
 }
 function renderHours(){
   const n=khNow(),i0=Math.max(0,DATA.hourly.findIndex(h=>h.time>=n.hourStr)),list=DATA.hourly.slice(i0,i0+24);
-  $('hours').innerHTML=list.map((h,i)=>{const H=+h.time.slice(11,13);return`<div class="hr${i===0?' cur':''}"><span>${i===0?'الآن':hm(H).replace(':00','')}</span><b>${r(h.t)}°</b><span>${r(h.wind)} ك/س</span></div>`}).join('');
+  $('hours').innerHTML=list.map((h,i)=>{const H=+h.time.slice(11,13);return`<div class="hr${i===0?' cur':''}"><span>${i===0?'الآن':hm12(H)}</span><b>${r(h.t)}°</b><span>${r(h.wind)} ك/س</span></div>`}).join('');
 }
 function renderToday(){
-  const t=DATA.daily[0],n=khNow(),c=city(SEL),p=prayerTimes(n.y,n.m,n.d,c.lat,c.lon,2);
+  const t=DATA.daily[0];
   const box=(a,b)=>`<div class="st"><span>${a}</span><b>${b}</b></div>`;
-  $('today').innerHTML=box('العظمى',r(t.max)+'°')+box('الصغرى',r(t.min)+'°')+box('الشروق',hm(p.sunrise))+box('الغروب',hm(p.maghrib))+box('أقصى رياح',r(t.wind)+' ك/س')+box('الأمطار',(t.rain??0).toFixed(1)+' مم');
+  $('today').innerHTML=box('العظمى',r(t.max)+'°')+box('الصغرى',r(t.min)+'°')+box('أقصى رياح',r(t.wind)+' ك/س')+box('الأمطار',(t.rain??0).toFixed(1)+' مم')+box('الهبّات',r(t.gust)+' ك/س')+box('الأشعة UV',t.uv==null?'—':r(t.uv));
 }
 function renderWeek(){
   const ds=DATA.daily,lo=Math.min(...ds.map(d=>d.min)),hi=Math.max(...ds.map(d=>d.max)),sp=Math.max(1,hi-lo);
@@ -496,17 +467,6 @@ function renderNews(){
   CITIES.slice(1).forEach(c=>{const g=GRID[c.id];if(g.dust>=150)items.push({s:'b',t:`غبار مرتفع في ${c.n}`,d:`${r(g.dust)} µg/m³`});else if(g.wind>=35)items.push({s:'w',t:`رياح نشطة في ${c.n}`,d:`${r(g.wind)} كم/س`})});
   $('news').innerHTML=items.slice(0,6).map(x=>`<div class="n ${x.s}"><b>${x.t}</b><span>${x.d}</span></div>`).join('');
 }
-function renderPrayersModal(){
-  const n=khNow(),c=city(PRAY_SEL),p=prayerTimes(n.y,n.m,n.d,c.lat,c.lon,2),nowH=n.H+n.M/60;
-  let nx=PN.find(([k])=>k!=='sunrise'&&p[k]>nowH);
-  if(!nx){const t=prayerTimes(n.y,n.m,n.d+1,c.lat,c.lon,2);nx=['fajr','الفجر',t.fajr+24]}
-  else nx=[nx[0],nx[1],p[nx[0]]];
-  $('pm-title').textContent='مواقيت الصلاة — '+c.n;
-  $('prayer-cities').innerHTML=CITIES.map(ct=>`<button class="c-btn" type="button" data-pid="${ct.id}" aria-pressed="${ct.id===PRAY_SEL}">${ct.n}</button>`).join('');
-  $('prayer-cities').querySelectorAll('button').forEach(b=>b.onclick=()=>{PRAY_SEL=b.dataset.pid;renderPrayersModal()});
-  $('next-prayer').innerHTML=`القادمة: <b>${nx[1]}</b> الساعة <b>${hm(nx[2])}</b>`;
-  $('prayer-grid').innerHTML=PN.map(([k,l])=>`<div class="pr-box${k===nx[0]?' next':''}"><span>${l}</span><b>${hm(p[k])}</b></div>`).join('');
-}
 function setStatus(){
   const n=khNow();
   $('pill').classList.toggle('est',!LIVE);
@@ -515,19 +475,56 @@ function setStatus(){
 }
 function paint(){renderPicker();renderNow();renderHours();renderToday();renderWeek();renderNews();setStatus()}
 async function selectCity(id){SEL=id;renderPicker();try{DATA=LIVE?await liveCity(city(id)):estCity(city(id))}catch{DATA=estCity(city(id))}paint()}
+
+/* صوت الخلفية */
+const bgAudio=$('bgAudio');
+const soundToggleBtn=$('soundToggleBtn');
+const soundIcon=$('soundIcon');
+let userMuted=false;
+let unlockedByInteraction=false;
+try{userMuted=localStorage.getItem('sama_audio_muted')==='1'}catch{}
+
+const ICON_ON=`<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path><path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>`;
+const ICON_OFF=`<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><line x1="23" y1="9" x2="17" y2="15"></line><line x1="17" y1="9" x2="23" y2="15"></line>`;
+
+function syncSoundUI(){
+  const isPlaying=!bgAudio.paused&&!userMuted;
+  soundToggleBtn.classList.toggle('muted',!isPlaying);
+  soundIcon.innerHTML=isPlaying?ICON_ON:ICON_OFF;
+}
+async function tryPlayBgAudio(){
+  if(userMuted){bgAudio.pause();syncSoundUI();return}
+  try{await bgAudio.play();unlockedByInteraction=true}catch(_){}
+  syncSoundUI();
+}
+soundToggleBtn.addEventListener('click',async(e)=>{
+  e.stopPropagation();
+  if(!bgAudio.paused){
+    userMuted=true;
+    try{localStorage.setItem('sama_audio_muted','1')}catch{}
+    bgAudio.pause();
+    syncSoundUI();
+  }else{
+    userMuted=false;
+    try{localStorage.setItem('sama_audio_muted','0')}catch{}
+    await tryPlayBgAudio();
+  }
+});
+document.addEventListener('pointerdown',()=>{
+  if(!userMuted&&!unlockedByInteraction&&bgAudio.paused)tryPlayBgAudio();
+},{once:true});
+
 async function init(){
   try{if(localStorage.getItem('sama_welcome_hidden')==='1')$('welcome-card').hidden=true}catch{}
   $('city-select').innerHTML=CITIES.map((c,i)=>`<option value="${c.id}">${c.n}${i===0?' (العاصمة)':''}</option>`).join('');
   renderDate();
+  tryPlayBgAudio();
   try{GRID=await liveGrid();LIVE=true}catch{GRID=estGrid();LIVE=false}
   try{DATA=LIVE?await liveCity(city(SEL)):estCity(city(SEL))}catch{DATA=estCity(city(SEL))}
   paint();
 }
 $('close-welcome').onclick=()=>{$('welcome-card').hidden=true;try{localStorage.setItem('sama_welcome_hidden','1')}catch{}};
 $('city-select').onchange=e=>selectCity(e.target.value);
-$('open-prayers').onclick=()=>{PRAY_SEL=SEL;renderPrayersModal();$('prayer-modal').hidden=false};
-$('close-prayers').onclick=()=>{$('prayer-modal').hidden=true};
-$('prayer-modal').onclick=e=>{if(e.target===$('prayer-modal'))$('prayer-modal').hidden=true};
 init();
 </script>
 </body>
