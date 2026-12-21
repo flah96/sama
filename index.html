@@ -80,11 +80,9 @@ button,select{font:inherit;color:inherit}
 .welcome{position:relative;display:grid;gap:10px;background:linear-gradient(125deg,rgba(46,196,220,.14),rgba(10,27,39,.86) 55%,rgba(242,184,75,.09));border-color:rgba(130,210,235,.28)}
 .welcome-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
 .welcome h2{font-family:var(--f-card);font-size:21px;font-weight:800;margin:0}
-.welcome-actions{display:flex;align-items:center;gap:8px;flex:0 0 auto}
 .welcome p{margin:0;font-size:13.5px;line-height:1.7;color:var(--ink);opacity:.92}
 .welcome-tags{display:flex;flex-wrap:wrap;gap:7px}
 .w-tag{font-size:12px;font-weight:600;padding:4px 10px;border-radius:999px;background:rgba(255,255,255,.07);border:1px solid var(--line);color:var(--mute)}
-.w-close{border:1px solid var(--line);background:rgba(255,255,255,.06);border-radius:999px;padding:4px 10px;font-size:12px;cursor:pointer;flex:0 0 auto}
 
 .sound-toggle{width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:rgba(16,42,59,.92);color:var(--accent);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;flex:0 0 auto}
 .sound-toggle.muted{color:var(--mute);opacity:.8}
@@ -160,16 +158,13 @@ select.city-sel{width:100%;padding:11px 14px;border-radius:12px;border:1px solid
   <section class="card welcome" id="welcome-card" aria-label="عن الموقع">
     <div class="welcome-head">
       <h2>مرحباً بك في سَما (sama)</h2>
-      <div class="welcome-actions">
-        <button id="soundToggleBtn" class="sound-toggle muted" type="button" title="تشغيل / إيقاف الصوت" aria-label="تشغيل أو إيقاف الصوت">
-          <svg id="soundIcon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
-            <line x1="23" y1="9" x2="17" y2="15"></line>
-            <line x1="17" y1="9" x2="23" y2="15"></line>
-          </svg>
-        </button>
-        <button class="w-close" id="close-welcome" type="button">إخفاء</button>
-      </div>
+      <button id="soundToggleBtn" class="sound-toggle muted" type="button" title="تشغيل / إيقاف الصوت" aria-label="تشغيل أو إيقاف الصوت">
+        <svg id="soundIcon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+          <line x1="23" y1="9" x2="17" y2="15"></line>
+          <line x1="17" y1="9" x2="23" y2="15"></line>
+        </svg>
+      </button>
     </div>
     <p>منصة خفيفة وسريعة لمتابعة حالة الطقس والغبار والرياح في مدن السودان لحظة بلحظة، مع توقعات الساعات القادمة والأيام.</p>
     <div id="soundNote" class="sub"></div>
@@ -398,14 +393,12 @@ async function selectCity(id){SEL=id;renderPicker();try{DATA=LIVE?await liveCity
 })();
 
 async function init(){
-  try{if(localStorage.getItem('sama_welcome_hidden')==='1')$('welcome-card').hidden=true}catch{}
   $('city-select').innerHTML=CITIES.map((c,i)=>`<option value="${c.id}">${c.n}${i===0?' (العاصمة)':''}</option>`).join('');
   renderDate();
   try{GRID=await liveGrid();LIVE=true}catch{GRID=estGrid();LIVE=false}
   try{DATA=LIVE?await liveCity(city(SEL)):estCity(city(SEL))}catch{DATA=estCity(city(SEL))}
   paint();
 }
-$('close-welcome').onclick=()=>{$('welcome-card').hidden=true;try{localStorage.setItem('sama_welcome_hidden','1')}catch{}};
 $('city-select').onchange=e=>selectCity(e.target.value);
 init();
 </script>
