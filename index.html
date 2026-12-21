@@ -109,22 +109,19 @@ button,select{font:inherit;color:inherit}
 }
 .sub{font-size:12px;color:var(--mute)}
 
+/* إزاحة بيانات حية إلى أقصى يمين الشاشة */
 .hdr-sub-row{
-  display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;
-  direction:ltr;
+  display:flex;align-items:center;justify-content:flex-start;gap:10px;flex-wrap:wrap;
+  width:100%;
 }
-.hdr-status-left{
-  display:flex;align-items:center;gap:8px;flex-wrap:wrap;
-  direction:rtl;font-size:12px;color:var(--mute);
-}
-.btn{
-  border:1px solid var(--line);background:var(--glass-2);
-  border-radius:999px;padding:7px 13px;font-size:13px;font-weight:600;
-  cursor:pointer;display:inline-flex;align-items:center;gap:6px;
+.hdr-status-right{
+  display:flex;align-items:center;justify-content:flex-start;gap:8px;flex-wrap:wrap;
+  width:100%;
+  font-size:12px;color:var(--mute);
 }
 .pill{
   display:inline-flex;align-items:center;gap:6px;
-  padding:2px 9px;border-radius:999px;background:rgba(255,255,255,.08);color:var(--ink);
+  padding:3px 10px;border-radius:999px;background:rgba(255,255,255,.08);color:var(--ink);
 }
 .pill i{width:7px;height:7px;border-radius:50%;background:var(--good)}
 .pill.est i{background:var(--warn)}
@@ -216,7 +213,7 @@ select.city-sel{
   border:1px solid var(--line);background:var(--glass-2);font-size:15px;font-weight:600;
 }
 
-/* الطقس الحالي بدون أشرطة أفقية ملونة */
+/* الطقس الحالي */
 .now-top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:12px}
 .temp{font-size:48px;font-weight:700;line-height:1;direction:ltr}
 .stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
@@ -279,7 +276,7 @@ select.city-sel{
       </div>
     </div>
     <div class="hdr-sub-row">
-      <div class="hdr-status-left">
+      <div class="hdr-status-right">
         <span class="pill" id="pill"><i></i><span id="pill-txt">جارٍ التحميل</span></span>
         <span id="status-note"></span>
       </div>
@@ -292,17 +289,18 @@ select.city-sel{
     <div class="welcome-head">
       <h2>مرحباً بك في سَما (sama)</h2>
       <div class="welcome-actions">
-        <button id="soundToggleBtn" class="sound-toggle" type="button" title="تشغيل / إيقاف الصوت" aria-label="تشغيل أو إيقاف الصوت">
+        <button id="soundToggleBtn" class="sound-toggle muted" type="button" title="تشغيل / إيقاف الصوت" aria-label="تشغيل أو إيقاف الصوت">
           <svg id="soundIcon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
-            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
-            <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+            <line x1="23" y1="9" x2="17" y2="15"></line>
+            <line x1="17" y1="9" x2="23" y2="15"></line>
           </svg>
         </button>
         <button class="w-close" id="close-welcome" type="button">إخفاء</button>
       </div>
     </div>
     <p>منصة خفيفة وسريعة لمتابعة حالة الطقس والغبار والرياح في مدن السودان لحظة بلحظة، مع توقعات الساعات القادمة والأيام.</p>
+    <div id="soundNote" class="sub"></div>
     <div class="welcome-tags">
       <span class="w-tag">18 مدينة سودانية</span>
       <span class="w-tag">الغبار و PM10</span>
@@ -335,8 +333,6 @@ select.city-sel{
     <div class="news" id="news"></div>
   </section>
 </main>
-
-<audio id="bgAudio" src="ambient.mp3" loop preload="auto"></audio>
 
 <script>
 const CITIES=[
@@ -476,49 +472,93 @@ function setStatus(){
 function paint(){renderPicker();renderNow();renderHours();renderToday();renderWeek();renderNews();setStatus()}
 async function selectCity(id){SEL=id;renderPicker();try{DATA=LIVE?await liveCity(city(id)):estCity(city(id))}catch{DATA=estCity(city(id))}paint()}
 
-/* صوت الخلفية */
-const bgAudio=$('bgAudio');
-const soundToggleBtn=$('soundToggleBtn');
-const soundIcon=$('soundIcon');
-let userMuted=false;
-let unlockedByInteraction=false;
-try{userMuted=localStorage.getItem('sama_audio_muted')==='1'}catch{}
+/* صوت الخلفية مع تشخيص وبديل محلي */
+(()=>{
+  const btn=$('soundToggleBtn');
+  const icon=$('soundIcon');
+  const note=$('soundNote');
+  if(!btn||!icon)return;
 
-const ICON_ON=`<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path><path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>`;
-const ICON_OFF=`<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><line x1="23" y1="9" x2="17" y2="15"></line><line x1="17" y1="9" x2="23" y2="15"></line>`;
+  const audio=new Audio('ambient.mp3');
+  audio.loop=true;
+  audio.preload='none';
 
-function syncSoundUI(){
-  const isPlaying=!bgAudio.paused&&!userMuted;
-  soundToggleBtn.classList.toggle('muted',!isPlaying);
-  soundIcon.innerHTML=isPlaying?ICON_ON:ICON_OFF;
-}
-async function tryPlayBgAudio(){
-  if(userMuted){bgAudio.pause();syncSoundUI();return}
-  try{await bgAudio.play();unlockedByInteraction=true}catch(_){}
-  syncSoundUI();
-}
-soundToggleBtn.addEventListener('click',async(e)=>{
-  e.stopPropagation();
-  if(!bgAudio.paused){
-    userMuted=true;
-    try{localStorage.setItem('sama_audio_muted','1')}catch{}
-    bgAudio.pause();
-    syncSoundUI();
-  }else{
-    userMuted=false;
-    try{localStorage.setItem('sama_audio_muted','0')}catch{}
-    await tryPlayBgAudio();
+  let playing=false;
+  let fileMissing=false;
+  let ctx=null,osc=null,gain=null;
+
+  const ICON_ON='<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path><path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>';
+  const ICON_OFF='<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><line x1="23" y1="9" x2="17" y2="15"></line><line x1="17" y1="9" x2="23" y2="15"></line>';
+
+  function render(){
+    btn.classList.toggle('muted',!playing);
+    icon.innerHTML=playing?ICON_ON:ICON_OFF;
   }
-});
-document.addEventListener('pointerdown',()=>{
-  if(!userMuted&&!unlockedByInteraction&&bgAudio.paused)tryPlayBgAudio();
-},{once:true});
+
+  function startFallbackTone(){
+    const AC=window.AudioContext||window.webkitAudioContext;
+    if(!AC)return false;
+    ctx=ctx||new AC();
+    if(ctx.state==='suspended')ctx.resume();
+    osc=ctx.createOscillator();
+    gain=ctx.createGain();
+    osc.type='sine';
+    osc.frequency.value=174;
+    gain.gain.value=0.02;
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start();
+    return true;
+  }
+
+  function stopFallbackTone(){
+    try{osc&&osc.stop()}catch(_){}
+    osc=null;
+  }
+
+  audio.addEventListener('error',()=>{
+    fileMissing=true;
+    if(note)note.textContent='ملف ambient.mp3 غير موجود؛ عند الضغط سيعمل صوت احتياطي.';
+  });
+
+  btn.addEventListener('click',async()=>{
+    if(playing){
+      audio.pause();
+      stopFallbackTone();
+      playing=false;
+      render();
+      if(note)note.textContent='الصوت متوقف.';
+      return;
+    }
+
+    if(!fileMissing){
+      try{
+        await audio.play();
+        playing=true;
+        render();
+        if(note)note.textContent='يعمل صوت الخلفية.';
+        return;
+      }catch(_){
+        fileMissing=true;
+      }
+    }
+
+    if(startFallbackTone()){
+      playing=true;
+      render();
+      if(note)note.textContent='يعمل صوت احتياطي (ارفع ambient.mp3 لتشغيل ملفك).';
+    }else if(note){
+      note.textContent='تعذر تشغيل الصوت في هذا المتصفح.';
+    }
+  });
+
+  render();
+})();
 
 async function init(){
   try{if(localStorage.getItem('sama_welcome_hidden')==='1')$('welcome-card').hidden=true}catch{}
   $('city-select').innerHTML=CITIES.map((c,i)=>`<option value="${c.id}">${c.n}${i===0?' (العاصمة)':''}</option>`).join('');
   renderDate();
-  tryPlayBgAudio();
   try{GRID=await liveGrid();LIVE=true}catch{GRID=estGrid();LIVE=false}
   try{DATA=LIVE?await liveCity(city(SEL)):estCity(city(SEL))}catch{DATA=estCity(city(SEL))}
   paint();
